@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>COMPASS ログイン</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="COMPASSノートのログイン画面。解放コードでノートを解放し、使うノートを選んで開きます。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@600;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* Layout: ログイン画面。上＝コンパスの紋とコード入力（ログイン）、下＝ノートの棚（解放済みは開く、未解放は購入案内）。 */
+:root{
+  --bg:#FAFAFB; --surface:#FFFFFF; --ink:#1B1C20; --muted:#5E6168; --line:#E2E3E8;
+  --green:#2C4A9A; --green-soft:#ECF1FB; --on-green:#FFFFFF;
+  --lime:#DCE5F8; --lime-ink:#243E85; --warm:#A14E32; --warm-soft:#F7ECE6;
+  --display:"Shippori Mincho B1","Hiragino Mincho ProN","Yu Mincho",serif;
+  --body:"Zen Kaku Gothic New","Hiragino Sans","Yu Gothic","Noto Sans JP",sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#131418;--surface:#1C1E24;--ink:#E9EAEE;--muted:#A3A7B3;--line:#343842;
+  --green:#9DB6F2;--green-soft:#252E45;--on-green:#10172B;--lime:#2A3450;--lime-ink:#C7D4F4;--warm:#E0A183;--warm-soft:#3B2A22;color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#131418;--surface:#1C1E24;--ink:#E9EAEE;--muted:#A3A7B3;--line:#343842;
+  --green:#9DB6F2;--green-soft:#252E45;--on-green:#10172B;--lime:#2A3450;--lime-ink:#C7D4F4;--warm:#E0A183;--warm-soft:#3B2A22;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.75;-webkit-font-smoothing:antialiased}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+.proto{background:var(--lime);color:var(--lime-ink);font-size:.76rem;font-weight:700;text-align:center;padding:6px 12px;line-height:1.5}
+.app{max-width:560px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 calc(40px + env(safe-area-inset-bottom,0px))}
+.gate{display:flex;flex-direction:column;align-items:center;gap:10px;padding-block:30px 8px;text-align:center}
+.gate svg{width:64px;height:64px}
+.gate b{font-family:var(--display);font-weight:700;letter-spacing:.24em;font-size:1.5rem}
+.gate small{color:var(--muted);font-size:.84rem;letter-spacing:.06em}
+main{display:flex;flex-direction:column;gap:18px;padding-top:10px}
+h1{font-family:var(--display);font-weight:700;font-size:1.3rem;line-height:1.4;margin:0;text-wrap:balance}
+h2{font-family:var(--display);font-weight:600;font-size:1.1rem;margin:0;line-height:1.5}
+p{margin:0}
+.lead{color:var(--muted);font-size:.94rem}
+.help{font-size:.8rem;color:var(--muted)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.card.login{border:2px solid var(--green)}
+.card.notice{background:var(--warm-soft);border-color:transparent}
+.card.notice h2{color:var(--warm)}
+.shelf{display:flex;flex-direction:column;gap:12px}
+.book{display:flex;flex-direction:column;gap:6px;border:1px solid var(--line);border-left:6px solid var(--green);background:var(--surface);border-radius:12px;padding:16px;min-width:0}
+.book.locked{border-left-color:var(--line)}
+.book-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.book-head b{font-family:var(--display);font-size:1.15rem}
+.book small{color:var(--muted);font-size:.86rem}
+.book .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
+.pill{display:inline-block;font-size:.72rem;font-weight:700;border-radius:4px;padding:2px 8px;background:var(--green-soft);color:var(--green)}
+.pill.other{background:var(--warm-soft);color:var(--warm)}
+.pill.lock{background:var(--warm-soft);color:var(--warm)}
+.btn{border:0;background:var(--green);color:var(--on-green);border-radius:8px;padding:12px 18px;font-weight:700;cursor:pointer;width:100%;text-align:center;text-decoration:none;display:block}
+.btn.ghost{background:transparent;color:var(--green);border:1px solid var(--green)}
+.btn.small{width:auto;padding:8px 16px;font-size:.9rem;display:inline-block}
+.inline{display:flex;gap:8px}
+.inline input{flex:1;min-width:0;border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:11px 12px;letter-spacing:.04em}
+.inline .btn{width:auto;flex:0 0 auto}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:5px 13px;font-size:.88rem;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--green);border-color:var(--green);color:var(--on-green)}
+.link{background:none;border:0;padding:0;color:var(--green);text-decoration:underline;cursor:pointer;font-size:inherit;text-align:left}
+.err{color:var(--warm);font-size:.82rem;font-weight:700}
+.ok{color:var(--green);font-size:.82rem;font-weight:700}
+.fine{font-size:.74rem;color:var(--muted);padding-top:26px;display:flex;flex-direction:column;gap:6px}
+.tel{font-family:var(--display);font-size:1.2rem;font-weight:700;color:var(--green);user-select:all;font-variant-numeric:tabular-nums}
+.sheet{position:fixed;inset:0;z-index:20;background:rgba(14,16,24,.45);display:flex;align-items:flex-end;justify-content:center}
+.sheet-body{background:var(--bg);width:100%;max-width:560px;max-height:88%;overflow-y:auto;border-radius:14px 14px 0 0;padding-block:18px calc(24px + env(safe-area-inset-bottom,0px));padding-left:max(18px,env(safe-area-inset-left,0px));padding-right:max(18px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:16px}
+.row{display:flex;gap:10px}
+.row>*{flex:1;min-width:0}
+.icon-btn{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 14px;font-size:.85rem;cursor:pointer;flex:0 0 auto}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(24px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-size:.86rem;z-index:30;max-width:calc(100% - 32px);text-align:center}
+.block{display:flex;flex-direction:column;gap:8px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="proto">試験利用版です。アカウントは不要で、解放コードだけで使えます。</div>
+<div class="app">
+  <header class="gate">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14" fill="none" stroke="var(--green)" stroke-width="1.4"/><path d="M16 4 L19.6 16 L16 28 L12.4 16 Z" fill="var(--green)" opacity=".25"/><path d="M16 4 L19.6 16 L12.4 16 Z" fill="var(--green)"/><circle cx="16" cy="16" r="1.8" fill="var(--bg)"/></svg>
+    <div><b>COMPASS</b><small style="display:block">今日の一歩を、自分で選ぶノート</small></div>
+  </header>
+  <main>
+    <div class="card login">
+      <h1 id="loginTitle">ログイン</h1>
+      <p class="lead" id="loginLead"></p>
+      <div class="inline"><input type="text" id="unlockCode" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="解放コード" placeholder="COMPASS-XX-0000"><button class="btn" type="button" id="unlock">解放</button></div>
+      <p id="codeMsg" role="status" hidden></p>
+      <p class="help">これまでCOMPASS（メンタルヘルスノート）を使っていた方は、同じ端末・同じブラウザーなら、コード入力なしで下に「解放済み」と表示され、記録もそのまま残っています。</p>
+      <p class="help">アカウント・パスワードはありません。コードの入力は一度だけで、この端末のブラウザーが記憶します。コードはノートの購入時にお渡しします。</p>
+      <p class="help" id="noStore" hidden>この環境では端末への保存が使えないため、解放の記憶やノートの利用ができません。通常のブラウザーで開いてください。</p>
+    </div>
+    <div class="block"><h2 id="shelfTitle">ノートを選ぶ</h2><p class="help">ノートは一冊ずつ独立したアプリです。記録もノートごとに分かれて保存されます。</p></div>
+    <div class="shelf" id="shelf"></div>
+    <div class="card"><h2>ノートを買い足すには</h2>
+      <p>COMPASS公式LINEで購入を受け付け、解放コードをお渡しします。受け取ったコードを上の欄に入れると、そのノートが使えるようになります。</p>
+      <a class="btn ghost" href="https://lin.ee/91tbfec" target="_blank" rel="noopener">COMPASS公式LINEを開く</a>
+      <p class="help">価格・購入方法は準備中です。くわしくは公式LINEでご案内します。</p></div>
+      <p class="help">チップを押すと、コードなしで解放・解除を切り替えられます。解除しても、そのノートの記録は消えません。</p></div>
+  </main>
+  <footer class="fine">
+    <p>COMPASSは、困りごとや日々のことを自分で整理するための道具です。診断・治療・緊急の相談には対応していません。</p>
+    <p>各ノートの内容は、田中亮太（RYOTARO）による確認前の試作案です。ソーシャルワーク監修予定（未監修）。制作：田中亮太（RYOTARO）。精神保健福祉士・社会福祉士・介護福祉士。</p>
+    <p>COMPASS ノートシリーズ 試験利用版 Ver.1.1。ノートは一冊ずつ別売りの予定ですが、価格・購入方法・認証方式・一般公開は未決定です。</p>
+    <p><button class="link" type="button" id="openHelp">今すぐ助けが必要なとき</button></p>
+  </footer>
+</div>
+<div class="sheet" id="sheet" hidden><div class="sheet-body" id="sheetBody" role="dialog" aria-modal="true" aria-label="案内"></div></div>
+<div class="toast" id="toast" hidden></div>
+<script>
+'use strict';
+/* ログイン画面：解放コードの確認と、ノートを開くことだけを行う。
+   端末に書くのは OWNED_KEY（解放済みノートの一覧）1つだけで、各ノートの記録には触れない。
+   コードは1枚のHTMLでは完全には隠せないため、小規模・顔の見える販売の間の仕組みとする。 */
+const OWNED_KEY = 'compass-suite-owned-v1';
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const NOTES = {
+  mental:   {name:'メンタルヘルスノート', about:'self',  href:'mental.html',   pitch:'気分や余力の記録、困りごとを7つの質問で整理、相談メモ。'},
+  strength: {name:'ストレングスノート',   about:'self',  href:'strength.html', pitch:'自分の強み・可能性・頼れる人や場所を見つけ、一歩の材料にします。'},
+  can:      {name:'できることマップ',     about:'other', href:'can.html',      pitch:'支えている方の「できる条件」と「必要な支え」を地図にします。'},
+  tennis:   {name:'テニスノート',         about:'self',  href:'tennis.html',   pitch:'練習・試合・休みの日のコンディションと、できたプレーを残します。'},
+  volunteer:{name:'ボランティアノート',   about:'self',  href:'volunteer.html', pitch:'参加した活動と、感じたこと・学んだことを残します。'}
+};
+const ABOUT = {self:'自分について', other:'支えている方について'};
+const ORDER = Object.keys(NOTES);
+/* 解放コードそのものはページに置かず、照合用の値（SHA-256）だけを持つ */
+const UNLOCK_HASH = {"26023bc0b27cdb1035baccefd40f62e0c62afbb5c87cabedcd0aa51e4f004995":"mental","73274c7d8b2ebbc92625782e44b04ca8e9a4a8c4dc8db99c7ad7c2cbafe80851":"mental","1e7b27e60eecdd1537257a0a4f9bf5c91eadaf91f3ce07cecb910394eb409575":"mental","776ed9aa0305dda161355d22b79846689a561e7c72236c26a80712a1ec414a7c":"mental","233692b28e3ea7fa339ab8254bfc161e3f5a2fecc5e561a00f5a20ba73291797":"mental","61315d1c499bf7343fb21bcad95191713b68e81c4694213faf0cb4410539fa64":"mental","2b16097e1385130fe57f403fc20c55c2d27523eadc86a4c176bf7f94ac3d7a1f":"mental","af687384b961bfb5c3a8cfbb52b3641905a60e6d9372643bba1c6ed9b5043dec":"mental","060bd421c43b6f05eaa771f34934a4bccafd6a979f0988447dfc3b58db225a1d":"mental","aad71a3baf75f61b0ec57ae631c808cefcca4a25c303b53fbe8f0f0f9ba690eb":"mental","da6f8a79544cd5dab67437ee6b7f42ea6bd7fac1bf3dea0ce3dc03f2a6335722":"mental","356de0f44c3e97735caa4d5f5f60fe9122a649eb8da5ac298b771b9c2bdde157":"mental","30c2c3a115f1d4bdf019f30d2898c245062b41246eba46618c985c296db604e1":"mental","c1aef337b4ff62b281687af2ceb218c0fe80a27c478a2964cca623000ecb62e8":"mental","edb161e6815d5db3ac41e300f12b5d267be648674166ca6195f8484ecded0684":"mental","b4273d7fd8c925a8af4a680088f8f28f94c08c7330bd840a68d605c900377e91":"mental","7b31cb44763e4192eaf95c91f909753f511d660ee4b4f8228bf455b856ffb828":"mental","32c37b49c825337b5c5cb5f6635077cdac175d39b53a4e21440d03120c7e52d7":"mental","0f25a144706b9155cad8601ab63ad72b019e426b798e641b916a0d218913530b":"mental","33c5d8478a94c74adf49dc3892cc94eef431e0cc53efab6f90c4550592619c69":"mental","33cfc8fe14866e302d5dddc3d0beefe0bc046673a523d27fc8b1316e646613a2":"mental","ae1ef87d436c94f2ada1de576b99ad57637c26f56f009ab0efaa234fa03ebfc7":"mental","a904bfcbb2703982e57edad49bcc94a0b16c8f7dbbfad74116e00ab403305109":"mental","66c1004ab2ba4b5894b87a08fd41d1b35e9394d892ade3c311d88416bac795ae":"mental","7c9fedae8f834755c7db1ab1c01578189b067e4d2a52092c89dbe44b98fad930":"mental","b6a6b9697f30d1073a5491b6588f0533574943099d3c52b0d4617b337d50c164":"mental","676eb94716f57fcc26b2318c37f4da2543599674bde174f5c912f99c2d3bd730":"mental","b81ae439a04af74aabf1bf8a4db797bcb4a19c88124826b613b1e7383fa17e5c":"mental","362c0d813650746ed4849c9033d4f14a345ee062adc08c8e90b83590c67f6788":"mental","d9d0d1c0da04e64e4d49e9f201b248451907515788fa70b0ede9d8b27ee505c4":"mental","96b04b3fba4f9abc95eb88853332a5fb0dbcadd54866f42f00dfc071da6ec998":"mental","a2576e031d242044756e0e068ef45b1836bbb3bc2f1a8cbf30d3354ffe4f925e":"mental","6ead7bd48bdb573ff0cc8ddf238b1bdb6ca9d4fbd635e6ec87c42076f9ae7533":"mental","f93b6b0be036b0fd45b4259e53aadaa7c3a58f11f91019663636c2295949a654":"mental","20b878be661de37de974cb4e3dbc26d92bd11c022329e0611aeb443912340b20":"mental","922cba2ef093da6eb6d61beb7114ee3258c3626a173deede84b90d0c013a92ce":"mental","b6e5952d1844c548899bba34b2784df53a143ddbc8ac0432eb98b0c6a0346613":"mental","6c2dd3eea99030f13dad78956b7d7e8dfd52b0d4adfeaca4c24e125954a3b6af":"mental","4c34c918228c57a6cb0abfcf30e0b3b623f0947c77efa918a13ef4aa946d0f14":"mental","013c2d553861b42ebeee4738dc27ee22c051f6d0eac8fcc12d70aedcd5e41554":"mental","fb8001ba0992401d6ca9472e2964391321fa6b58e0a58775e1e1a0f17bc25801":"mental","0ea3737de9aa2ea26033179964c74e5b6322f497289922057459e1df81016eab":"mental","a66ec78a7641f10fb1d6a2c98bc9bc4863d1df36e0a2a619684f9da7e1c79121":"mental","324098696bb1d6bec235e193ac54d63c8fb98d72b1e133de913507098045be7b":"mental","d4430ee697b86ef428c920d46a9b2165a8a5cc40402e9daba69629153f4a1ce2":"mental","bd4c8ac30af3f40ecf0457c640b28d9b03e8cb293de46c7f66435f24968628ca":"mental","c4186f4ae1d67b9d0c50d6b0ef4f3dde4167ed223ae377aa0960cd3e018eac05":"mental","4a29a37eee4e6086178c65eefe071ba1f423aac4ee168e41c6351e2967b5c7a9":"mental","3ef29965bd01905e332f2e456effb1cd24da04144f91fff98f57a509c199d341":"mental","af43e71f598ff6d132c86a5adad7ce96ab95107d9ad1fd11dd57404eb8659424":"mental","3097a1692dc37b2baa7d4429da7f1fc170a2f505501264961f9ba457fecf0eab":"mental","db30e6859ae53e4777e6945677892657796546ee5e518365fc5deba0589f58e7":"mental","3ee1f0c23bd83c7e0df25762e1d343805c0cfa1b496527cf1daae5628f44a172":"mental","892c821bf8cafe75d10df5736fbf2ce79d3dc99749829699eff8f4c8842404ed":"mental","e313f5e5fa01039975d35798657fc93bd4fe1f496d942005c559116e6d60ef8f":"mental","518032a0fad03498b18cd3dab748b1816c257553a2c1228b406924bfa8df033d":"mental","702fda1332c7ffe31a6a896df8e7b337a8de70fa5438ae56da83436471db87d0":"mental","34710e2d0c00f8a3851f034e7851fac0816627f958808e10eeeb75cd7f94be9f":"mental","ff22f7f6be3cde3ea937a18db6311bb1ae67f5a467ca4b25c13f002deff11945":"mental","6cc730a7deb6805b876d76a02e13b73ea3268e321b0ec98c22c716c3eeae9186":"mental","292ae02f3abb075761d2c2b14ca8012ff4171624230d8ca6bbb0295d9ac45790":"mental","e4e311bcb03fef1abaa9ce4da47c9737930430f74f966b9117550789eae4e95f":"strength","5dbf54147f75d632c08483542e93f905e781c8b57622667165ecea761e2edd4b":"strength","28d85db4e032d15af4971302b49cb925f77329055e3178706bfbbf2801991e1b":"strength","a072669a4125787d77017e2f966f138f7f06665a42708cbfb8fdc4d60e4e2370":"strength","e32c9cbe5a1e395ea9bdce77df3eb7be0f329c54da9fc6dd2bd8bc9075589603":"strength","8d003d478218b9843c1391cc0d97dee73baa32139fa9126129df1b0075070b11":"strength","65eafdf0a475e617cc45df84fd9e532653061e4c1f6c7af144ddbeff888f1a5c":"strength","3073475882e00889fad53ff8aaedd1061c5919ce4462ae88e375346e7aa7d95c":"strength","924a6c8d4746f997b7569042fda2cd99bf4b4497e11c7e2cbde43455db9aff08":"strength","03664e59509a844524a21017e9653f6908baba69d16d89864563ee6308083678":"strength","425c97638ee53a1d841b9b41a8b34413b4e84c4f69e18ee76a6a7379c955d2b7":"strength","3724adf9457534ee9c5ad4774eed99974c2fd890c870759e0fcde81196556b29":"strength","3fe7e5409dc5562eab9b7ee2dba95e388c1a643358674357e4b59b37ea0d585b":"strength","9091a8da797a503567f9568e7a56a905f2aeb835c392ab9f7291712df5551615":"strength","8ebd13754e87330fbb403c9a5eb5c2c90ea869b8e88a2e2525375ab02bbd5c0d":"strength","bb839d80d6121bc152d36e0efe60e1b8dd2df1827de681fc29b4927f347e7c99":"strength","c621794ec08860897f282f375719dd5cc6efeb3351741bcd3b5206ecf7b368ca":"strength","b008e6f4f2b3d238397092f093d1b6cee40315b033c1ec73bb6bfae4fbcdf434":"strength","399038951ec3805f5f931d31cbaf39ef3f8dd671afe140e4c7aa70311e58af6a":"strength","1ac706e92a8bd5479b870a6f5e77f78db8967778cc6066f1ad8f288df0f6713e":"strength","0bb211ac0abd4d6fe522bd72838e96b8ba605cd9985aa3fdb15174bc08ed904e":"strength","640ad9004ec494ecfe88269d41aaed4c747dc80fc6ee7616ac96e002e9a7b275":"strength","d74b37229caeff75a432cab7a668008953a4a860cc82a8cee38e8ccda3381ac7":"strength","2c0ca62b5e3463482d968b0ebf89d453360f85c2349f323638d47626e7910260":"strength","4b76e5ab137f6ac16b17cd1704f6e87b42134cafed7c19a338f7a07fc785b504":"strength","86672d5608ba375d5f12803e73d3e1575959943d04c63c89aa0b0f6d3d1f823a":"strength","7004d6b345f5ec4ac6fafc31373ad757a6999b47c28d19238148634395c6f57c":"strength","10cb4aab5aaa3eccde5359d3a4d1cc0007bea83a6db1f7ec25df23914e4ab9ce":"strength","0d6a16118033158272a2ff49c44c5d59f509050620a552a705b09cef0eafc77b":"strength","9cfe5864ce84db9a699335e42a74f9ddaa728ff7771d435fb5ab10222bc303a6":"strength","a05bbb2b7351e74023da1d4c3c552a6784d253a56b887cde0ab2c9733895b8d4":"strength","f29f5ea795c7874fd176333643b5305eb49727c126fd93f40b366b30c130da2e":"strength","ab1a1eac470dbd69bdbef25140c230c4289940fa3de22c48e7d277be9951288f":"strength","6b1bc400a8e7fb2eedc62b64054a433e3c727cdc1debd0693c82859d713c5210":"strength","3072a57cdfd9a9e04e652d0f0b7a5865a37df24047b6e5d597205afa1948bd58":"strength","3faf5e70877027968f7f79fb269b27c42d40ed858d3cbf0a9a71e52697cd0efc":"strength","1147a2ba0bb3bcf04e1ee618daaff6cedcfb42d053fc5101e89ba40772a5b886":"strength","9dd3bdc6c17db123c7841290a439452165d0d098994ffab09dd5fb5c89da9bb3":"strength","90d29222247ddb7b1635f5f50c49f9f303f677182b15f15e4b1e1c23f43404a3":"strength","c747499bd0c62c2403ac36d09b01b5ae608ad504879864da5790499e5ff616a5":"strength","fcf49c73a74944c710d7ca0dee7e7e532dcc24b309cd13001f9bb9da1b4bf911":"strength","e8e16a921f46be3b391e1dc5d0bcf92d2988f12f6d57460acba78c3b4b7fdbd6":"strength","9737aea05b6ea86cd8ea4a9800b26c3495a54265235a1627fe15e5311085baca":"strength","e6566a27a0e9f4851a63135a3648caf081077efadb71d67d70c8d1768e7da4ba":"strength","3f9799c06f2702f5cff7425b6f6bb72c2a99a498cce94bbc7c48f9134dd63de5":"strength","e86a520c14ce3c7eeadfc391dcefb83c87e35acaa05ae84119f85d43d3b80e31":"strength","04c3d2d136061f0728294a663e2786a5c24433d565a73efdc2fe1f93c68325c5":"strength","fde4626e1959d8c54ccbe023c4db223b87d8ff7829442c93f102765cef4c8162":"strength","f207104baea77cb93daed19585adfc6b00446b07903e767fcd8ecdcd75a49279":"strength","00a26fda22f3636cedc3af387ada543b870231baba7a91d44e9ad5acd5b0dbb2":"strength","8e2cbe7abd15fd98e83b2292f9a33247c64a65bca81f947ca61c9ad431605edd":"strength","ff699714f75f5b1af0f27067e6c7861f8fbc0c8b4d4584a4b7662e2e30b77588":"strength","62477d52cc52469d9d688a54d9c185ff6f25d0ed4106be58b8a24d523d7a86a8":"strength","67a757756d8179159c52b0e1de321fa411f694f197c15c18e80f6662b5167ef7":"strength","3ce1db080abcb80849f407533f83dbdc09a07a26f026bf223ebd7d2504b2ca56":"strength","f2d090d8ff8eabd462799f4f94b27de07cc7cd8839ec45fdf396145989749189":"strength","0a6ffb2ceba3d6815926fa8b871171d1e2c49054e3e66b0e93033e56e079039a":"strength","eb1aed4c6b8a0c740cc4443313db9de43c04721734d417610e09e47dede9c203":"strength","ee5e1869a74a64639fbead15105a2257203502fccb331c52e8533fd62ae12854":"strength","92405636710b1386baf7d18c958d3cf379e69273c0f05ad838777acf103b3694":"strength","b41c63b8537fa670133d6b50fe425fdb47b5ebfc588fda3fbddfcdf31be19db7":"strength","b8269e53ea4f7a289a9dfbf21a462059e56fdfa03e3b5554ebdf700b98f8ad57":"can","133a4393de60dbe70901619b24a4bf4f71f31c61366b3d28e581f431bd173ad1":"can","d863633980931250fea12e6a67995c17bb7e35b5bbaed767d10a330ba4fe3ef5":"can","304d78f40977944d70992620c1622c6cd7c8f28957fa19a5380ce570fa6d0a31":"can","52ba28e7ba5c21d7b1e8000cce9bb43ddc7546e5e8f9a3456b0fdb267f0ff306":"can","837642f1149f2bbb54ea3c9d22ca89db28a331f7611bf75fac09ee3790a476c2":"can","270378d952dbfb49b983900ad63922d3eb6044772e97ac053f2c9fb6660c6bce":"can","ae21869826d69f6060df64574cfbaf4b0b79df42df8eab020191a685fd059339":"can","9d14905d2ec60382f59bbf7f9f25ca084e51991809de72705f3da99f07704037":"can","51833c452ae8870fbc3c52b58f5c59155d463f3bae30604cb1ece1e9d57bba45":"can","79e0ea09747adab262f85fbeba085b5d6c2a9b9b119b6c60a517e289d641fcc5":"can","58cbd4a0d5d3c29853931f6806a8c69a9517a272a555c6b77b8a1b8c2b15ad0c":"can","23b2313413a818de7a27df67ab9520c8bb825e78604b78ac09cd5c95d0f37d62":"can","9f7b2fbf253bb12f8fb14674b1934019de609f8b6f2e90df23e53def05f3e4be":"can","382caa1ea29c73ba09040020ae139456d50ed12b89313cfd9629253604073374":"can","a5c5b60e61b24d98daff5e796072513914f2b95d845b5dfe836c4c963faafb0e":"can","57c972247eabada44b91be616a9ed39d3be2150d77df935aee20420b6e2b2a04":"can","3fe3b90de4569bc2621a6b50366b55cbf60fee694259178615cc97c9007126d2":"can","897265350a9306243b09215317b58ceb5c61830f50fa6b07bcf948670a450d41":"can","d14d44d6a1c8b1a2b14bcdb50fc58e0a4b280526f021d7068973e08b706d2eee":"can","05bb981f1d61cbc1724ff69acead9f82e89a0ec3e07cdd8c720e0186067211aa":"can","34163f65688722004111985ecc259bb256947ef6f99dfaf10d1761caf97c755d":"can","a032ba4a4775846d35a0b0cbb87376ab2d63486286ce54bf94032555a17e54e0":"can","0ac32c6b476b19a6e45f47a7762b559f8d2693ee979b79a1c4ba9a6c90c2ab27":"can","22c0c8459a1508e1cf561da583dc6b8797eaef0bc88e81f795452ba5a1dee424":"can","7bc40f3c081c6ddfd29ff31ff0497ba30265e9a961dabdff4538f9bdde7ece09":"can","a8d6d2558b8d2b7ce7f3b348235b0229d747ab12456247091b3c666a684862c1":"can","c6d2a7f1deaf2f87971e4e62c254bcdd97b396539b8352e3392390ac0b4fc6bb":"can","1017b82ec3052f18da476321b6071878dfa71e715f5463ccb35a786103e21ec1":"can","9ea880ed83630b9d86e2036217d3b4c244752b2a55b17778d683d05ae63f2469":"can","24c0eefdb8ab57030b398022f03d4c61702ac198bd39157bd385327cbbad81c6":"can","2ab29b80b76525bb4607d0bd2a66277b75c36487bb3e14ed1b12a3f09542026c":"can","8ee13ddbc627dfe6d3b9181311c77b4ce81c9b98f86e09da68ab6ff7397a09d7":"can","b99c3e5933eb3fa2d9cb6b2250419185f0792459d01a969ff77cc4a592685978":"can","def339c42177e3667a2117185ea24ac4e6a2cb144ca15c682f9ffe57ea591be3":"can","308bb59a0c1cdd9f6bada583acc1699a1f952be34eadcd712c0d68aaa4780e3f":"can","9fedcb2be0dd376de3e4dd09b7c300662fcbc3d491fee3126fc7f85ea59bc729":"can","a5a8e6e9a1c78f122d2cae8bbdde992115195b4a3b355431a33453157580d1b9":"can","cc7caa6f741bd80cf2fc2f2aaec9c40794f59fe222becc12b1fabc3cf9decca9":"can","69fc2cad69620a367e695ac38adec0b01d17d2bdf8d3ceb2ca4bddff17303bff":"can","245abb9bace2d0f344ebf70e33e2481d4fee8f4270ed7c335a96befdd1c798e0":"can","4b7404aa4ccd1145493818dadaf2a90b325fe03dad5327ea4fb17c83a4c9472c":"can","8647322cffad517df91fa5c7d4b5330a13b61230147e4842fa08868c5061a3bf":"can","01bfc53b36ed87bc9f006b40d9ab406383148273074ee3bc980e585a30f3f6cd":"can","61911fdaf6a4f1dd81794cc17f58439832bb48bf638279601abf8d927207da04":"can","81427b5c52bca14becabbd88e056e4f317b01fab1f5453d1744c136d5f014459":"can","d660c0bb40e8b4bdc2105592098e43ffe2df206f52e8ddde59ffb61dfdefe2a8":"can","8e71bdee673684fdc758e599c62a3074f3d2f8bef72b7f062ddd5547bd6228a2":"can","ac87eb20fc979c5f3de7050c3d7891d283c2847196a2736867633863410ece8d":"can","9211dde37a4aaa8f43a9112677b1ad1fc95fff8eb701ba1ea90ad06d9d9dd72f":"can","bf5ac17a69143841ec5befa9a970a2fffce402edf1aecdcd8a4473d0ecbc4766":"can","2f3e52aaa9bdd5c6adf3b1a91aedc801d281bbeba6d2fefc2b8d531e519d2ce0":"can","76d6c657cfac66173b00b01cdafea22018ad0ce21b78179fa940f361e87a1e5b":"can","0a20d5df536da24ea12f504606b87a55857cec446370eff87b6407851b053537":"can","981420b5f13b3fdc1ba84cc92ebe22babb98e6cf61807286ab204efa485f04c3":"can","f483c6b1010a9fe1e91d21d7112001bfa0aabe0ebd0d14d926bde7493c58d736":"can","3651da1518b5e7d1bcefb52240e8e26f2a3a3da43bb48ea38a2905683359ded7":"can","04405c67633067982a1c9ddbc9cb6af4015b5228d7d7f4ce0d1ee94c6dd85722":"can","890d60d7568867a509816a281ecad7fdabdd94dd1640b1f3146d814634fdaf33":"can","3088c7475d85618495cf2fd1d06a3ccdef27a11fad1f5c2f7b88091e06abe57f":"can","293a16107b657e0151059162ff49bf8943f53d448ac274f44dbdf1d79d65c0ce":"can","9343d2bc228a3d7b4e69cf3913fe883d6bb7f59878248aefd39e2b8f1c7cdc8d":"tennis","6aea3d470424a6ebee59a27bfc34b8d25ad1fb94068c45ddab692162a18deccb":"tennis","5eaf08880b48bb89b036e667814d4a8c10c306e53519f98b740cc8bd15cecefe":"tennis","3f85d94a5ac2223d28fb6f732e069082a906c1e3748c97892d5882371a592f75":"tennis","05e8edbc5c81404546877eaf085e77af875a569d45fa1834ab0ffc42f367a9fb":"tennis","0359fd1985f8deafc374e1c7b1efcd280c0b11c0765b4532b8bcaec16bb8fd6c":"tennis","968d3c0c05c7ddaa7a0ffa13297666197c0e0cc8df4cf004bf57a85d56b66d74":"tennis","fe0f8012902209d398f636cda03fa31eaed8b877023d7ebf1816c3cbd0023597":"tennis","37fa4912b914023c030d9bffd2dc070b962c5605fcba1bb11fe15f03c5e1d7d6":"tennis","287a7f69fd92d6dfddb2a2b3c385f703697972c529738fb8ea7b09042045d823":"tennis","21f092453c3bfb1895a69b880e942ddf824b1b7d30ca5cf4b0bec984c76182c1":"tennis","5748934756deadedd1d737991b88bc7a4b82c70f94407b30e503b7c5e2fa76f0":"tennis","6aefd8f4a02d6026eaf8e7a4d87b68770b0680398dc3bc0c27cd580dd45e9992":"tennis","c09b0396e0fcaf9788fa104550d6226e0b94bb039efa894ae854e7e391920cf6":"tennis","1a6bf8788976e64cd0f747953d0f94a0b56d5d96f475144688c178e939afeeaf":"tennis","4162f564cff47a2ba18f1d34c88925acc0e4fd133672568fd13f95552536de62":"tennis","24deb8468c1b63c3452b8f24ec9ad1fe8f94351446f566f765e33f1a8fb32aaa":"tennis","9e0f6fac5a72ee630720f25ea73426c9e14c8cf7149c5593bcf79b3405479790":"tennis","485d5c4d83b4535f5c9e7565a16d931d6cefef905843a57f5953036a421fe766":"tennis","abd907eb4ba2398ad3a688643ee0d4130c89658c1e40d90893c69f84da9e11e6":"tennis","2101576399ee387cbda6be52a48a8484e2c4a4a01f7c146b0681a961b1c4e94f":"tennis","3e2804e180168ab473d0fb06c042476c7fff5092a36c269f3c0da7d9411b4495":"tennis","fbb0cd255680ba5513909278bc8256e6ad657ea2f48ce2a23f06d4d5db5a80c7":"tennis","b6415d089af654da0ef4172b42511ea59303409829f784f8550f760ab68fddf7":"tennis","65b417f77dc80706fb7102abff56b27e44c22ffa327d8caaa6d93d139ce53bf4":"tennis","685c67d50ee5aac6d48258331499d31f0dd5f152f44537fa9cb3ea77cdc6377e":"tennis","7bc9c60a1cbbde541761cc9bb6f04341df95b83a3cb86bb0d230fd4c1a334365":"tennis","1a577b7942505ee4fa9438781b3b92eeab444227f170ee8f34a2ad448bced292":"tennis","be12a4c77b4d7bc5d3ecdcd4bbd61c7f0ca94285a069687c933327d2ad0f0151":"tennis","aec8f892d6ee5f9bcb958974b7053abd39fcd99199880d070216ee3c428eae82":"tennis","ebfd443edd03e1b6921a11048a9aea31019b571a12928d426125c22bfb2f5510":"tennis","2e0c047a8de78e8b620752e078066487d45f18012f555971af47967d1d85cab8":"tennis","86a844890394ff80930924eb60838eb82546818f334abc6f36471b88ab75ec5c":"tennis","2f6feef9412e59995dcd07168bca1f3fea5beeb6af0e65c0078f740f9de2a777":"tennis","6cd8bad4dc4bf2a297d79a0113fa88ec124316a8ff448ab3ba2b437f35eb94b9":"tennis","90dc743ff7584ce90cc79f5128d0f066cb058e8f4149bda3575dc0156e0a047e":"tennis","ebce9895a1b53931e150141bec888c10e000a4c2bb5c33dbd87d06526fa2d9b8":"tennis","e6c189178c77de0c233492c4e37b0d3f5f3e52e526dea41f191b2a876ce3d4a8":"tennis","e9071aceeec9fdd7da548e130f16989ed0d87b058dc8f35a86dabde29903ca56":"tennis","4ef986d1978fd6aefb42aaf52093ee0fa87ed16220f9b8fe48f1bafb39e6e351":"tennis","6c389248cc3905d7884a249947da0b53b1af152a6c5e26958aeb42a0acebbf59":"tennis","ee3db30d7e8ce790d4fd8aee84c6bbeb4d2364075d4e8cce2598ac9bcb2fdb97":"tennis","a1fbdafea3a0424e4bda47b21dea12c6653b12b71be61a07ee10c65771c877c1":"tennis","204a5afa9ed9abefd39a9b16d9618ab12cec3d8911689e0c102a4e85cfd4bd53":"tennis","cf14b226c43906640ae59e76c75156da780eb7d00a29eaf763a0056e5a2c633f":"tennis","990decc9b4a2c01dfd37d50b5508d77c3023a20071e49168bd770fe4b3df26d1":"tennis","839f9ec8cfa391ea6cfc1174fd14a4d80317e2d49aad8d372d659ffdd14b5e40":"tennis","fbc216f237387a5357d9e734978913b06e67909f7696587f8204df818ac1ea53":"tennis","b5d28a27d7ad6ea1364d7da84e2bc218712415da284ad370302d4aa0323b1d9e":"tennis","08188cb40841e7fc0621adfa1ac7f79d140f6eff743815a261a84608380765de":"tennis","0f657c1cecc025d3a8a9f22360bab3de3532dfc0c8ce1c2bb25da8d446ba514c":"tennis","0589148b99d2f7cb47457b31aa15258ff4c245a47f1c3de991ad550b5bd31a29":"tennis","76a649c3427947b9e59d45006eb9fa0a99a5cbbb09e6c0ce7daabb7b54b62860":"tennis","0d5d84833f3c85e4d6c9d917f8eda8ea6cc79c78917398541a473a4f66cf6b62":"tennis","76765050f08259702a88106b2dedb30ea6ab21c368a3db8b780d934a94f0b5dc":"tennis","b5d61590f8d379a982e32007fdb282eefa2ebbf7894331a631df106b17c08a7b":"tennis","eba6f4e6191d98238138388e063b50f16ce5cb92878c665e7434c1a3dff0b708":"tennis","956a15d70b7f9b7f8e2ab0b15e2d83d82dafc322a1585ad0a55a3407dc55cc0c":"tennis","fd823dfc9d8059a072dc3273c2425483feb69d23ad9a718dcd449ecfb489888d":"tennis","7a0d6e78b4f7f3b1354d17b2756fe15d5cbc8ac96802819fe69843731ece7a96":"tennis","8d188c5f3a1762e5789df070cda7db1fcac01e277e6601a686a8bc0f131e9dc6":"tennis","bf240cc8e03cbf08278f46bc8be62cbc883a0c2a67c7754b859c5850149c0068":"volunteer","ba94a026bcb9612b6d009d0025f074c9e4e29839a7ab7d642c563d30644bc4d7":"volunteer","390005adf2168038be9223d32c23d4cfcb115285c620bca42c1777a6cb4088aa":"volunteer","9c51cb0f44fb6da9bd36d08ae8bf350b50142e15564d6ff9c5645574b3c3e940":"volunteer","e168ea62949bbeba9b2f83cdd745fd39d19166cee92a39503b8ae13defd229b9":"volunteer","fd2db4169d6d14d5b0d76eab674e6b1aa26c0b7b809c1aa094c6a51bbc45b68d":"volunteer","32c8252cc8d7c9f045f1f1d59c04a77191f1da09c8413d1bc690a1c1167d1af8":"volunteer","8f150294aaf6cf6a1fa72b85ec9966a0f7805b5433f39370ae80ad140f933363":"volunteer","16284158766bf7d4a61fb31c4ac155d04b40be14686b69601ceaf947fef37d6f":"volunteer","3124a4a0ea2cc81c09955baef2ec5df33603cd4c7cbf061f2731b2716b61abdd":"volunteer","5dc1681b91b20009242b30ee731b87a6006d4d1f7229fc5aa8573158b8697cb0":"volunteer","02b67a519b72b596e071cac27d4ce6ac745f0056e1ad27c2ded34a245cccfdee":"volunteer","46383c2e5e16e258537af091afa985fb76151004d7e60bf5c1669cfc5b5101c8":"volunteer","48364bf91c609d3041405b2e3359f0f5e5f79327041d545873260be975a1ffd4":"volunteer","4124ef7ac405bd22ebeb0d02e4c0680c0a7e08d9bd949c7afa3989dba8a2a12b":"volunteer","eb357e9149b9fcd7f10a14234d529fa8576a07e03680232509a27fb89abbb20d":"volunteer","182f01a7b8c350ff8479585c9eaf85ee812a48049a25533cd82c9c41dca4553b":"volunteer","1f07b23fde0e061a9c552f6ab7cdf09b60ccc97ae51f1d6fbcd4454caaf82b12":"volunteer","0a84a64e42bcd6a2bfb0ee39b2e26b6c6a920d49e1364acf22591790891f15eb":"volunteer","e40f3becf532efb83c7b355b4445e73d781e6284111c68d9f90b3f59eff52762":"volunteer","d6e7e256d2610cf117e444226293e40bd2701218ef2063d86fbbe6b4a0bb85f1":"volunteer","a56e7f3130152c8c627b45e2f772654eb95d6e7904c9dadf5cc2af8e352c072c":"volunteer","dc7b9003870198c7557d46ff9f926d35ed58b21a3f042649ba58f8974c0b1158":"volunteer","ab38a201e50eddf4fcea9e4ba13df6268a084ca81a48301111b1b490543ca6fc":"volunteer","25de492742dff027c20f1c0a3ba599a03fc6d8f5bf9c86e5412cfe64c32bdfd8":"volunteer","c00a200b916043260ec99dcea4371a270049422479fbf4381e50ea60d5db6906":"volunteer","5d3563609afa1f3ac84894b9d4e862622869e53b006d3e41de90fd4b682eb1f3":"volunteer","c73a552b90f91ced2e9eace863225cc51b70dc77448e9014ea1d07c7def5a5af":"volunteer","9d6411db02bbc82b2feeeee014db313cde60fda6d333bb1eb269f810280f81b6":"volunteer","5b13351aac193ac390fb7463842a82af8c97c419c91d40023a7d3d4796df8c5e":"volunteer","526964a3aa4761d0ba63a9b2fcdf3754ccef29a0de896044809f7b285fa4563c":"volunteer","6d75dfbfb82dacd026d70cbb42b0e7df2a47c526b23d36b6b5eb8f3b3582b203":"volunteer","08fef0c0a248df9a5b7aa09ed16d629f4ef452ef02f78097ad613fa8d58bd931":"volunteer","1ea1f21a34171b91738675b04c98345f4802011dfe4b5a53dde2955bae6472b5":"volunteer","66917928c2b0626c1b01a780d28d8d3b70c357fd05667b1a953127f37550a998":"volunteer","f5ea6b8970e33c292c9540abf78b073958e469121796e03ff9bb379888147cb2":"volunteer","8f937183caea0e41c8394dd9382e531e3c600d972052156124fcc18fcb5b1548":"volunteer","cba1d1ab2652a7b184698d1fc6493f0f58591f5190d8be690fd10cf00a953cfa":"volunteer","d48af81167586b07a7e20589945b8fe6449d33a9d9b35015181ac0b682bd3466":"volunteer","236d570984ea5d5db90a58bf6114c423295d91cbc49557ec2332146e27076770":"volunteer","9f16daaefe579988e735e8c76d08aaa2e9ac5630e6b365ea2012013151ce6b58":"volunteer","0b55b5f997893e4bc49bd6a597a236bb3262199117a314beb965fbe03c48043f":"volunteer","1ec396841ca38657bdc123ab5bfcda97272f9b6861db73ceb9f31d39b390ca2e":"volunteer","3635e228647208bb67f83504cc6e3776b6f0044d110ee49970360fed5ea27ebd":"volunteer","1c93f06d0edb8975675e3f80a6033615851c51b0617c414502c4963858170e31":"volunteer","a4a5d5330af4cba6e0a824b440d06f0ea40ec37dd2e970cdf5ffb274a86dcaa9":"volunteer","f67aef1220f97ad7c8fa9b9b28a2bf16c49338281d9388188c8690b28eaaaafe":"volunteer","b3501c28a2dbd62ca6e294ab935a02a3ed7259c6f0744171b071477949571e6a":"volunteer","d27a92041af97228235dce3de29376fe7193df6112be944c15781b859b321975":"volunteer","1e90c7a1c801433d82b5ac1010085aea2e6d8dd85b14d12318abd6c19421a32f":"volunteer","1c08451ed1d27bd152660563bc461760e7e2e6d64036a9bdffc17697503fc8da":"volunteer","ce67bf2b93e62ec9c36809dbb23483065820144fd193c37cfcacf77f35acb61c":"volunteer","c5ae49bfe3e3a7fb1185bb83bcda207b70be4bf019aca623c2a157c3122259a6":"volunteer","55cf7de3d22e74107c24288e8e877125443e9d812588f47a04b3d89d0de2d4e4":"volunteer","99fd00f65ecea17fdce1f94e141283a39fe2046fe8e8b5eab1cb6cdae27810ec":"volunteer","8c5f4bf77b4dbd96ece56019427b4e8108d72d32adfdca55937977dd66031151":"volunteer","e5c2e66861d94e705d576fd1829f470aead8159f81878f0a9af3c3494ca844c0":"volunteer","9f54c89d25bdb8db3eb6818c2a26a1f4f65b52b38933e731289c908f8cc97799":"volunteer","8498d11defbd5c0ead5dab1ca3e117199317e94fd210fdb86a0e0a45dcc77704":"volunteer","1635d984a4d6ad0b176cd64067855020f300e46e009f56a7ed748577f906c4db":"volunteer","9b7458f8d10915de924376e7a8d511864ce9e8bb30998fcb0b6f1ccd1206af18":"volunteer"};
+async function noteOfCode(v){ if (!(window.crypto && crypto.subtle)) return undefined; const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(v)); const hex = [...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,'0')).join(''); return UNLOCK_HASH[hex] || null; }
+
+function store(){ try { const t='__compass_t'; localStorage.setItem(t,'1'); localStorage.removeItem(t); return localStorage; } catch(e) { return null; } }
+const canStore = !!store();
+let owned = [];
+/* これまで配布したリンクでメンタルヘルスノートを使っていた端末は、コードなしで解放を引き継ぐ */
+if (canStore) { try {
+  if (localStorage.getItem('compass-persist') !== null || localStorage.getItem('compass-data') !== null) {
+    const raw0 = localStorage.getItem(OWNED_KEY); let a0 = [];
+    try { a0 = raw0 ? JSON.parse(raw0) : []; } catch(e0) {}
+    if (!Array.isArray(a0)) a0 = [];
+    if (!a0.includes('mental')) { a0.push('mental'); localStorage.setItem(OWNED_KEY, JSON.stringify(a0)); }
+  }
+} catch(e) {} }
+if (canStore) { try { const raw = localStorage.getItem(OWNED_KEY); if (raw) { const a = JSON.parse(raw); if (Array.isArray(a)) owned = ORDER.filter(k => a.includes(k)); } } catch(e) {} }
+function saveOwned(){ if (!canStore) return; try { localStorage.setItem(OWNED_KEY, JSON.stringify(owned)); } catch(e) {} }
+const has = k => owned.includes(k);
+function toast(t){ const el = $('#toast'); el.textContent = t; el.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => el.hidden = true, 2400); }
+
+function render(){
+  $('#loginTitle').textContent = owned.length ? 'ようこそ' : 'ログイン';
+  $('#loginLead').textContent = owned.length
+    ? 'この端末では、下のノートが解放されています。開くノートを選んでください。別のノートを買い足したときは、コードを入力します。'
+    : '購入時に受け取った解放コードを入力すると、そのノートが使えるようになります。';
+  $('#shelfTitle').textContent = owned.length ? 'ノートを選ぶ' : 'ノートの一覧';
+  $('#noStore').hidden = canStore;
+  $('#shelf').innerHTML = ORDER.map(k => { const n = NOTES[k], open = has(k);
+    return `<div class="book ${open?'':'locked'}"><span class="book-head"><b>${n.name}</b>${open?'<span class="pill">解放済み</span>':'<span class="pill lock">未解放</span>'}<span class="pill ${n.about}">${ABOUT[n.about]}</span></span><small>${n.pitch}</small>
+      <span class="acts">${open ? `<a class="btn small" href="./${n.href}">開く</a>` : `<button class="btn ghost small" type="button" data-buy="${k}">購入の案内を見る</button>`}</span></div>`; }).join('');
+}
+function say(msg, ok){ const el = $('#codeMsg'); el.textContent = msg; el.className = ok ? 'ok' : 'err'; el.hidden = false; }
+function sheetHelp(){
+  return `<div class="row" style="align-items:center"><h1 style="flex:3">今すぐ助けが必要なとき</h1><button class="icon-btn" type="button" data-close style="flex:0 0 auto">閉じる</button></div>
+  <p class="lead">COMPASSには緊急の相談機能はありません。命の危険があるときや、自分を傷つけてしまいそうなときは、すぐに次の窓口へ連絡してください。</p>
+  <div class="card"><div class="block"><span class="help">けがや急な体調の変化、命の危険があるとき</span><span class="tel">119</span></div>
+  <div class="block"><span class="help">身の危険を感じるとき（警察）</span><span class="tel">110</span></div></div>
+  <div class="card"><div class="block"><span class="help">こころの健康相談統一ダイヤル</span><span class="tel">0570-064-556</span><span class="help">お住まいの都道府県・政令市の相談窓口につながります。受付時間は地域によって異なります。</span></div>
+  <div class="block"><span class="help">よりそいホットライン</span><span class="tel">0120-279-338</span><span class="help">暮らしの困りごとや気持ちのつらさを、24時間受け付けています。</span></div>
+  <div class="block"><span class="help">24時間子供SOSダイヤル</span><span class="tel">0120-0-78310</span><span class="help">子ども本人や保護者が、夜や休日も含めて相談できます。</span></div></div>
+  <p class="help">番号は長押しで選択してコピーできます。</p>`;
+}
+function sheetBuy(k){
+  const n = NOTES[k];
+  return `<div class="row" style="align-items:center"><h1 style="flex:3">${n.name}</h1><button class="icon-btn" type="button" data-close style="flex:0 0 auto">閉じる</button></div>
+  <div class="card"><span class="book-head"><span class="pill lock">未解放</span><span class="pill ${n.about}">${ABOUT[n.about]}</span></span><p>${n.pitch}</p>
+    <p class="help">独立したアプリとして開き、記録もこのノート専用に保存されます。このノートにも、専用の「今日の一歩」が付いています。</p></div>
+  <div class="card"><h2>購入の流れ</h2>
+    <p>① COMPASS公式LINEで購入を申し込む → ② 解放コードを受け取る → ③ ログイン画面でコードを入力する。それだけで使えます。</p>
+    <a class="btn ghost" href="https://lin.ee/91tbfec" target="_blank" rel="noopener">COMPASS公式LINEを開く</a>
+    <p class="help">価格・購入方法は準備中です。くわしくは公式LINEでご案内します。</p></div>`;
+}
+function openSheet(html){ $('#sheetBody').innerHTML = html; $('#sheet').hidden = false; }
+function closeSheet(){ $('#sheet').hidden = true; }
+
+document.addEventListener('click', async e => {
+  if (e.target.id === 'sheet') return closeSheet();
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.id === 'openHelp') return openSheet(sheetHelp());
+  if ('close' in b.dataset) return closeSheet();
+  if (b.dataset.buy) return openSheet(sheetBuy(b.dataset.buy));
+  if (b.id === 'unlock') {
+    const v = ($('#unlockCode').value || '').trim().toUpperCase().replace(/\s+/g,'');
+    if (!v) return say('コードを入力してください。', false);
+    const k = await noteOfCode(v);
+    if (k === undefined) return say('このブラウザーではコードを確認できません。https:// で始まるアドレスで開いてください。', false);
+    if (!k) return say('このコードは使えません。ハイフンも含めて、もう一度確かめてください。', false);
+    if (!canStore) return say('この環境では保存が使えないため、解放を記憶できません。通常のブラウザーで開いてください。', false);
+    if (has(k)) return say(`${NOTES[k].name}は、すでに解放されています。下の「開く」から使えます。`, true);
+    owned.push(k); owned = ORDER.filter(x=>owned.includes(x)); saveOwned();
+    $('#unlockCode').value = ''; render();
+    say(`${NOTES[k].name}を解放しました。下の「開く」から使えます。`, true);
+    toast(`${NOTES[k].name}が使えるようになりました`); return; }
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && !$('#sheet').hidden) closeSheet();
+  if (e.key === 'Enter' && e.target.id === 'unlockCode') $('#unlock').click();
+});
+render();
+</script>
+</body>
+</html>

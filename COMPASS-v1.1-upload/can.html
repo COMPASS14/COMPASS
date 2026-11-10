@@ -1,0 +1,902 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>COMPASS できることマップ</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@600;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* Layout: スマホ1列。上に試作の帯と見出し、下に4つのタブ。ノートは必要なものだけ表示し、行動は「今日の一歩」に集める。 */
+:root{
+  --bg:#FAFAFB;        /* 白ベース */
+  --surface:#FFFFFF;
+  --ink:#1B1C20;
+  --muted:#5E6168;
+  --line:#E2E3E8;
+  --green:#2C4A9A;     /* 藍（アクセント1色） */
+  --green-soft:#ECF1FB;
+  --on-green:#FFFFFF;
+  --lime:#DCE5F8;      /* 淡い藍の帯 */
+  --lime-ink:#243E85;
+  --warm:#A14E32;
+  --warm-soft:#F7ECE6;
+  --display:"Shippori Mincho B1","Hiragino Mincho ProN","Yu Mincho",serif;
+  --body:"Zen Kaku Gothic New","Hiragino Sans","Yu Gothic","Noto Sans JP",sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#131418;--surface:#1C1E24;--ink:#E9EAEE;--muted:#A3A7B3;--line:#343842;
+  --green:#9DB6F2;--green-soft:#252E45;--on-green:#10172B;--lime:#2A3450;--lime-ink:#C7D4F4;--warm:#E0A183;--warm-soft:#3B2A22;color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#131418;--surface:#1C1E24;--ink:#E9EAEE;--muted:#A3A7B3;--line:#343842;
+  --green:#9DB6F2;--green-soft:#252E45;--on-green:#10172B;--lime:#2A3450;--lime-ink:#C7D4F4;--warm:#E0A183;--warm-soft:#3B2A22;color-scheme:dark}
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.75;-webkit-font-smoothing:antialiased}
+button,input,textarea,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+.app{max-width:560px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 calc(96px + env(safe-area-inset-bottom,0px))}
+
+.proto{background:var(--lime);color:var(--lime-ink);font-size:.76rem;font-weight:700;text-align:center;padding:6px 12px;line-height:1.5}
+.proto.warn{background:var(--warm);color:#FFF8F0}
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);display:flex;align-items:center;justify-content:space-between;gap:8px;padding-block:12px 10px;border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.brand svg{width:30px;height:30px;flex:0 0 auto}
+.brand b{font-family:var(--display);font-weight:700;letter-spacing:.2em;font-size:1.1rem}
+.brand small{display:block;font-size:.7rem;color:var(--muted);letter-spacing:.04em;line-height:1.2}
+.icon-btn{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 14px;font-size:.85rem;cursor:pointer;flex:0 0 auto}
+
+main{display:flex;flex-direction:column;gap:18px;padding-top:18px}
+h1{font-family:var(--display);font-weight:700;font-size:1.5rem;line-height:1.4;margin:0;text-wrap:balance}
+h2{font-family:var(--display);font-weight:600;font-size:1.1rem;margin:0;line-height:1.5;text-wrap:balance}
+h3{margin:0;font-size:.98rem}
+p{margin:0}
+.lead{color:var(--muted);font-size:.94rem}
+.eyebrow{font-size:.72rem;letter-spacing:.14em;color:var(--green);font-weight:700}
+.stack{display:flex;flex-direction:column;gap:10px}
+.block{display:flex;flex-direction:column;gap:8px}
+.label{font-weight:700;font-size:.94rem}
+.help{font-size:.8rem;color:var(--muted)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.card.notice{background:var(--warm-soft);border-color:transparent}
+.card.notice h2{color:var(--warm)}
+.card.court{background:var(--green);color:var(--on-green);border:0;position:relative;overflow:hidden}
+.card.court .help,.card.court .lead{color:var(--on-green);opacity:.85}
+.card.court .eyebrow{color:var(--lime)}
+.court-lines{position:absolute;right:-20px;top:-10px;width:170px;height:auto;opacity:.35;pointer-events:none}
+
+.scale{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.scale button{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:9px 2px 7px;display:flex;flex-direction:column;align-items:center;gap:5px;cursor:pointer;font-size:.7rem;line-height:1.3;min-width:0}
+.scale .dot{border-radius:50%;background:var(--muted);opacity:.35}
+.scale button[aria-pressed="true"]{border-color:var(--green);background:var(--green-soft);font-weight:700}
+.scale button[aria-pressed="true"] .dot{background:var(--green);opacity:1}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:5px 13px;font-size:.88rem;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--green);border-color:var(--green);color:var(--on-green)}
+.opts{display:grid;gap:8px}
+.opt{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:11px 13px;text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:2px}
+.opt small{color:var(--muted);font-size:.8rem}
+.opt[aria-pressed="true"]{border-color:var(--green);background:var(--green-soft)}
+.opt[aria-pressed="true"] small{color:var(--ink)}
+.opt .tag{font-size:.7rem;color:var(--lime-ink);background:color-mix(in srgb,var(--lime) 35%,transparent);border-radius:4px;padding:0 6px;align-self:flex-start;font-weight:700}
+
+textarea,input[type=text],input[type=number],input[type=date],select{width:100%;border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:9px 12px;min-width:0}
+textarea{min-height:80px;resize:vertical}
+.btn{border:0;background:var(--green);color:var(--on-green);border-radius:8px;padding:12px 18px;font-weight:700;cursor:pointer;width:100%}
+.btn.ghost{background:transparent;color:var(--green);border:1px solid var(--green)}
+.btn.quiet{background:transparent;color:var(--muted);border:1px solid var(--line);font-weight:500}
+.btn.danger{background:var(--warm);color:#FFF8F0}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.row{display:flex;gap:10px}
+.row>*{flex:1;min-width:0}
+.inline{display:flex;gap:8px}
+.inline input{flex:1;min-width:0}
+.inline .btn{width:auto;flex:0 0 auto}
+.link{background:none;border:0;padding:0;color:var(--green);text-decoration:underline;cursor:pointer;font-size:inherit;text-align:left}
+.link.warn{color:var(--warm);font-weight:700}
+
+.why{border-left:2px solid var(--lime);padding-left:12px;font-size:.86rem;color:var(--muted)}
+.why b{color:var(--green);font-size:.76rem;letter-spacing:.06em;display:block}
+.progress{display:flex;gap:4px}
+.progress i{flex:1;height:4px;border-radius:2px;background:var(--line)}
+.progress i.on{background:var(--green)}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.tile{background:var(--green-soft);border-radius:8px;padding:10px 6px;display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0;text-align:center}
+.tile b{font-family:var(--display);font-size:1.5rem;color:var(--green);line-height:1.1;font-variant-numeric:tabular-nums}
+.tile span{font-size:.7rem;color:var(--muted)}
+.entry{display:flex;flex-direction:column;gap:2px;padding:11px 0;border-top:1px solid var(--line);font-size:.9rem;min-width:0;overflow-wrap:anywhere}
+.entry:first-child{border-top:0;padding-top:0}
+.entry .meta{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.del{display:flex;gap:10px;font-size:.78rem;flex:0 0 auto}
+.del .link{font-size:.78rem;color:var(--muted)}
+.del .link.warn{color:var(--warm)}
+.status{display:flex;gap:6px;flex-wrap:wrap}
+.status .chip{font-size:.78rem;padding:3px 11px}
+.src{font-size:.72rem;color:var(--muted)}
+.kv{display:grid;grid-template-columns:7em 1fr;gap:4px 12px;font-size:.9rem;margin:0}
+.kv dt{color:var(--muted)}
+.kv dd{margin:0;min-width:0;overflow-wrap:anywhere}
+.kv .none{color:var(--muted);font-style:normal}
+.memo{width:100%;min-height:260px;font-size:.86rem;line-height:1.7;white-space:pre-wrap}
+.check{display:flex;align-items:center;gap:8px;font-size:.9rem}
+.check input{width:18px;height:18px;accent-color:var(--green)}
+.chart svg{width:100%;height:auto;display:block}
+.day{padding:11px 0;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:3px;font-size:.88rem;overflow-wrap:anywhere}
+.day:first-child{border-top:0;padding-top:0}
+.day h3{font-size:.94rem}
+.empty{color:var(--muted);font-size:.9rem;text-align:center;padding:10px 0}
+.pill{display:inline-block;font-size:.68rem;font-weight:700;letter-spacing:.08em;border-radius:4px;padding:1px 6px;background:var(--green-soft);color:var(--green)}
+.pill.match{background:var(--warm-soft);color:var(--warm)}
+.pill.rest{background:color-mix(in srgb,var(--lime) 35%,transparent);color:var(--lime-ink)}
+
+.fine{font-size:.74rem;color:var(--muted);padding-top:26px;display:flex;flex-direction:column;gap:6px}
+
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:10;background:var(--surface);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px);padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
+.tabs div{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(3,1fr)}
+.tabs button{background:none;border:0;padding:9px 0 11px;font-size:.76rem;color:var(--muted);cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0}
+.tabs svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.6}
+.tabs button[aria-current="page"]{color:var(--green);font-weight:700}
+
+.sheet{position:fixed;inset:0;z-index:20;background:rgba(14,16,24,.45);display:flex;align-items:flex-end;justify-content:center}
+.sheet-body{background:var(--bg);width:100%;max-width:560px;max-height:88%;overflow-y:auto;border-radius:14px 14px 0 0;padding-block:18px calc(24px + env(safe-area-inset-bottom,0px));padding-left:max(18px,env(safe-area-inset-left,0px));padding-right:max(18px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:16px}
+.tel{font-family:var(--display);font-size:1.2rem;font-weight:700;color:var(--green);user-select:all;font-variant-numeric:tabular-nums}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-size:.86rem;z-index:30;max-width:calc(100% - 32px);text-align:center}
+.divider{display:flex;align-items:center;gap:12px;color:var(--muted);font-size:.78rem}
+.divider::before,.divider::after{content:"";height:1px;background:var(--line);flex:1}
+.err{color:var(--warm);font-size:.82rem;font-weight:700}
+.about{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.about .pill{font-size:.72rem;letter-spacing:.02em;padding:2px 8px}
+.pill.other{background:var(--warm-soft);color:var(--warm)}
+.pill.self{background:var(--green-soft);color:var(--green)}
+.map{display:flex;flex-direction:column;gap:10px}
+.map-row{display:flex;flex-direction:column;gap:4px}
+.map-row .bar{display:flex;height:14px;border-radius:7px;overflow:hidden;background:var(--line)}
+.map-row .bar i{display:block;height:100%}
+.map-row .nm{display:flex;justify-content:space-between;font-size:.84rem}
+.legend{display:flex;flex-wrap:wrap;gap:10px;font-size:.74rem;color:var(--muted)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:middle}
+.lv1{background:var(--green)}.lv2{background:color-mix(in srgb,var(--green) 60%,var(--lime))}.lv3{background:var(--lime)}.lv4{background:var(--line)}
+.step-now{border:2px solid var(--green);background:var(--surface);border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.step-now .big{font-family:var(--display);font-size:1.25rem;font-weight:700;line-height:1.45}
+.step-now .kind{font-size:.72rem;letter-spacing:.08em;color:var(--lime-ink);font-weight:700}
+.sup{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.sup button{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:10px 8px;text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:2px;min-width:0}
+.sup button b{font-size:.92rem}
+.sup button small{font-size:.74rem;color:var(--muted);line-height:1.4}
+.week{display:flex;gap:6px}
+.week i{flex:1;aspect-ratio:1;border-radius:6px;background:var(--line);display:flex;align-items:center;justify-content:center;font-style:normal;font-size:.7rem;color:var(--muted)}
+.week i.done{background:var(--green);color:var(--on-green)}
+.week i.some{background:color-mix(in srgb,var(--green) 55%,var(--lime));color:var(--on-green)}
+.week i.rest{background:var(--lime);color:var(--lime-ink)}
+.week i.today{outline:2px solid var(--green);outline-offset:1px}
+details.more{border-top:1px solid var(--line);padding-top:8px}
+details.more summary{cursor:pointer;color:var(--green);font-size:.88rem;font-weight:700;list-style:none}
+details.more summary::before{content:"＋ "}
+details.more[open] summary::before{content:"－ "}
+details.more>div{display:flex;flex-direction:column;gap:10px;padding-top:10px}
+.opt.locked{opacity:.75;border-style:dashed}
+.pill.lock{background:var(--warm-soft);color:var(--warm)}
+.pill.own{background:var(--green-soft);color:var(--green)}
+
+.picks{display:flex;flex-direction:column;gap:12px}
+.pick{border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:16px;text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:6px;min-width:0}
+.pick:hover{border-color:var(--green)}
+.pick-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.pick-head b{font-family:var(--display);font-size:1.2rem}
+.pick small{color:var(--muted);font-size:.86rem}
+.pick-today{font-size:.84rem;background:var(--green-soft);border-radius:6px;padding:4px 8px;overflow-wrap:anywhere}
+.pick-go{align-self:flex-end;color:var(--green);font-weight:700;font-size:.88rem}
+.backbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.back{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:8px 14px;font-size:.88rem;cursor:pointer;font-weight:700;color:var(--green);min-height:40px}
+.backbar .pill{font-size:.78rem;letter-spacing:.02em;padding:3px 10px}
+.app{padding-bottom:calc(40px + env(safe-area-inset-bottom,0px))}
+body.in-note .app{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
+@media (prefers-reduced-motion:no-preference){main{animation:fade .2s ease}@keyframes fade{from{opacity:.5}to{opacity:1}}}
+</style>
+
+<div class="proto" id="protoBar">試験利用版です。記録はこの端末のブラウザーの中にだけ保存されます。</div>
+<div class="app">
+  <header class="top">
+    <div class="brand">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14" fill="none" stroke="var(--green)" stroke-width="1.6"/><path d="M16 5 L19.2 16 L16 27 L12.8 16 Z" fill="var(--green)" opacity=".25"/><path d="M16 5 L19.2 16 L12.8 16 Z" fill="var(--green)"/><circle cx="16" cy="16" r="1.6" fill="var(--bg)"/></svg>
+      <div><b>COMPASS</b><small>できることマップ</small></div>
+    </div>
+    <button class="icon-btn" id="openSettings" type="button">設定</button>
+  </header>
+  <main id="view"></main>
+  <footer class="fine">
+    <p>COMPASSは、困りごとや日々のことを自分で整理するための道具です。診断・治療・緊急の相談には対応していません。</p>
+    <p>質問と提案は、田中亮太（RYOTARO）による確認前の試作案です。</p>
+    <p><button class="link" type="button" data-open-help>今すぐ助けが必要なとき</button></p>
+  </footer>
+</div>
+
+<nav class="tabs" id="navTabs" aria-label="ノートの中の画面" hidden><div>
+  <button type="button" data-tab="home"><svg viewBox="0 0 24 24"><path d="M5 19c2-6 5-9 9-11M14 8l-4-1M14 8l1 4"/><circle cx="18" cy="6" r="2"/></svg>今日の一歩</button>
+  <button type="button" data-tab="notes"><svg viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h12v18H6a2 2 0 0 1-2-2z"/><path d="M8 3v18M11 8h4M11 12h4"/></svg><span id="noteTabLabel">ノート</span></button>
+  <button type="button" data-tab="log"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>記録</button>
+</div></nav>
+
+<div class="sheet" id="sheet" hidden><div class="sheet-body" id="sheetBody" role="dialog" aria-modal="true" aria-label="設定と案内"></div></div>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+/* ログイン（解放コード）で解放されたノートだけ開く。解放状態は表紙が書く1つのキーを読むだけ */
+var COMPASS_GATE_OK = (function(){
+  try { var a = JSON.parse(localStorage.getItem('compass-suite-owned-v1') || '[]');
+    return Array.isArray(a) && a.indexOf('can') >= 0; } catch(e) { return false; }
+})();
+if (!COMPASS_GATE_OK) {
+  var app = document.querySelector('.app');
+  var nav = document.querySelector('nav.tabs'); if (nav) nav.remove();
+  var bar = document.querySelector('.proto'); if (bar) bar.textContent = '試作版です。';
+  if (app) app.innerHTML = '<main style="padding-top:18px">' +
+    '<div class="card" style="margin-top:6px"><h2>このノートは、まだ解放されていません</h2>' +
+    '<p>「できることマップ」を開くには、ログイン画面で解放コードを入力してください。購入時にコードをお渡しします。</p>' +
+    '<a class="btn" href="./index.html" style="text-align:center;text-decoration:none;display:block">ログイン画面へ</a>' +
+    '<p class="help">コードの入力は一度だけです。この端末のブラウザーが記憶します。ブラウザーのデータを消した場合や、保存が使えない設定（プライベートモードなど）では、もう一度入力が必要です。</p></div></main>';
+}
+</script>
+<script>
+if (COMPASS_GATE_OK) {
+
+/* =====================================================================
+   COMPASS 統合型ノート 試作 v0.1
+   - 既存版（compass14.github.io/COMPASS、旧Sites版）とは別の場所で動く独立試作
+   - 使う保存キーは PROTO_KEY / PROTO_PREF の2つだけ。ほかのキーは読まない・書かない・消さない
+   - 初期状態は「保存しない（メモリ上だけ）」。架空データで起動する
+   - 本番のホストで開かれた場合は、端末保存を無効にする
+   ===================================================================== */
+const PROTO_VER = '1.0';
+const PROTO_KEY = 'compass-app-can-v1';
+const PROTO_PREF = 'compass-app-can-persist';
+const PROD_HOST = /(^|\.)compass14\.github\.io$|chatgpt\.site$/i;
+const onProdHost = false; /* 本番版：保存を許可 */
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad = n => String(n).padStart(2,'0');
+const keyOf = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const todayKey = () => keyOf(new Date());
+const daysAgo = n => { const d = new Date(); d.setDate(d.getDate()-n); return keyOf(d); };
+const WD = '日月火水木金土';
+const fmt = k => { const [y,m,d] = k.split('-').map(Number); return `${m}月${d}日（${WD[new Date(y,m-1,d).getDay()]}）`; };
+const short = k => { const [,m,d] = k.split('-').map(Number); return `${m}/${d}`; };
+const uid = () => Math.random().toString(36).slice(2,9);
+const pressed = b => `aria-pressed="${b ? 'true' : 'false'}"`;
+const last7 = () => [6,5,4,3,2,1,0].map(daysAgo);
+
+/* ---------- ノートの定義（6領域） ---------- */
+/* about: self=自分について書く / other=支えている方について書く */
+const NOTES = {
+  mental:   {name:'メンタルヘルス', about:'self',  desc:'気分や余力の記録、困りごとの整理、相談メモ。'},
+  strength: {name:'ストレングス',   about:'self',  desc:'自分の強み・可能性・社会資源（頼れる人や場所）を見つける。'},
+  can:      {name:'できることマップ', about:'other', desc:'支えている方の、できる条件と必要な支えを整理する。'},
+  tennis:   {name:'テニス',         about:'self',  desc:'練習・試合・休みの日のコンディションとふりかえり。'},
+  volunteer:{name:'ボランティア',   about:'self',  desc:'参加した活動と、感じたこと・学んだこと。'}
+};
+const ABOUT = {self:'自分について', other:'支えている方について'};
+const noteTitle = k => NOTES[k].name + (NOTES[k].name.endsWith('マップ') ? '' : 'ノート');
+const RELATIONS = ['母','父','祖父母','配偶者','子ども','きょうだい','支援している方','その他'];
+const NOTE_ORDER = Object.keys(NOTES);
+
+const MOODS = ['とてもつらい','つらい','ふつう','まあまあ','よい'];
+const ENERGY = ['ほとんどない','少し','半分くらい','わりとある','たっぷり'];
+const FEELINGS = ['不安','疲れ','いらいら','落ち込み','さみしい','あせり','もやもや','ほっとした','おだやか','うれしい'];
+const THEMES = {
+  feel:{name:'気持ちのこと', hint:'不安、落ち込み、緊張、眠れない など'},
+  home:{name:'家・家族のこと', hint:'家の用事、家族の変化、介護、子育て など'},
+  people:{name:'学校・仕事・人間関係', hint:'友だち、先生、職場、チームの人 など'},
+  body:{name:'からだ・疲れ・休み', hint:'疲れがとれない、けが、休みがとれない など'},
+  sport:{name:'練習・試合・チーム', hint:'緊張、続けること、コーチや仲間との関係 など'},
+  life:{name:'暮らし・つながり', hint:'時間、お金、ひとりの時間が長い など'}
+};
+const EFFECTS = ['眠りにくい','食欲が変わった','集中しにくい','行くのがつらい','楽しめない','体が重い','特にない'];
+const HELPERS = ['家族','友だち','学校の先生','コーチ','職場の人','かかりつけ医','相談窓口','まだいない'];
+const WISHES = ['話を聞いてほしい','一緒に考えてほしい','やり方を変えてほしい','休ませてほしい','情報がほしい','今は様子を見たい'];
+const STRENGTHS = ['やさしさ','思いやり','ねばり強さ','まじめさ','責任感','聞く力','気配り','段取り力','行動力','好奇心','ユーモア','素直さ','落ち着き','工夫する力','まとめる力','感謝する力'];
+const RESOURCES = ['家族','友だち','職場の人','学校・園の先生','コーチ・仲間','かかりつけ医','相談窓口','地域包括支援センター','相談支援の人','行きつけの場所','お気に入りのもの','自分の時間'];
+const CAN_AREAS = ['食事','身じたく','移動・外出','家のこと','学習・仕事','人との関わり','遊び・楽しみ','気持ちの切り替え'];
+const LEVELS = [['1','ひとりでできる'],['2','少しの手助けでできる'],['3','一緒ならできる'],['4','今は難しい']];
+const LEVEL_NAME = Object.fromEntries(LEVELS);
+const TN_SCENES = {train:{name:'練習', en:'TRAIN', cls:''}, match:{name:'試合', en:'MATCH', cls:'match'}, rest:{name:'休みの日', en:'RECOVERY', cls:'rest'}};
+const TN_TIMING = ['前','あと'];
+const COND = ['とても悪い','悪い','ふつう','よい','とてもよい'];
+const VO_FEEL = ['楽しかった','役に立てた','学びがあった','疲れた','もやもやした'];
+
+/* 今日の一歩の案（行動デザイン）。kind: act=行動 / rest=休む / ask=助けを頼む / adjust=調整を頼む / hold=今日は決めない
+   size: s=余力が少ない日でもできる / m=少し余力がある日 */
+const STEP_IDEAS = {
+  mental:[['いまの気持ちを一言だけ書いておく','s'],['温かい飲み物をゆっくり飲む','s'],['話せそうな人を一人思い浮かべる','s'],['困りごとを一つ、整理してみる','m'],['信頼できる人に「最近ちょっと疲れてる」と一言送る','m']],
+  strength:[['自分の強みを一つ選んで、今日どこで使うか決める','s'],['頼れる人や場所に、近況を一言伝える','m'],['やってみたいことに、5分だけ手をつける','m']],
+  can:[['できる条件を一つ、今日の段取りに入れる','s'],['「少しの手助けでできる」ことを一つ、本人に任せてみる','m'],['難しかったことの「条件」を一つ観察する','s']],
+  tennis:[['ストレッチを5分する','s'],['できたプレーや挑戦を一つ残す','s'],['次の練習のテーマを一つ決める','m']],
+  volunteer:[['活動で出会った人に一言お礼を伝える','s'],['気になる活動の情報を一つ調べる','m']]
+};
+const SUPPORT_STEPS = [
+  ['今日は休む','rest','休むことも、自分で選んだ一歩です。'],
+  ['助けを頼む','ask','家族、先生、コーチ、職場の人など、頼めそうな人に。'],
+  ['周りに調整を頼む','adjust','予定、量、やり方を変えてもらう相談。'],
+  ['今日は決めない','hold','決めないことを選んでも大丈夫です。']
+];
+const KIND_LABEL = {act:'', rest:'休む', ask:'助けを頼む', adjust:'調整を頼む', hold:'今日は決めない'};
+
+/* ---------- 架空データ ---------- */
+function sampleState(){
+  const S = blankState();
+  S.sample = true;
+  S.owned = ['mental','strength'];
+  S.notes = ['mental','strength'];
+  const moods = [3,2,2,3,3,2,4,3,2,3,3,4,3,3];
+  const energy = [3,2,1,3,3,2,4,3,2,2,3,4,3,2];
+  const feels = [['疲れ'],['あせり','もやもや'],['疲れ'],['おだやか'],[''],['いらいら'],['うれしい'],['ほっとした'],['不安'],['疲れ','あせり'],[''],['おだやか'],['疲れ'],['もやもや']];
+  const notes = ['','提出物をまだ出せていない','残業。帰ってから何もできなかった','','','息子の宿題で言い合いになった','テニスで体を動かせた','','学校から電話があった','','','息子と電車を見に行った','',''];
+  moods.forEach((m,i) => { if (i === 13) return; /* 今日はまだ未記録 */ const k = daysAgo(13-i); S.days[k] = {mood:m, energy:energy[i], feelings:feels[i].filter(Boolean), note:notes[i]}; });
+  S.sorts.push({id:uid(), date:daysAgo(8), theme:'home', issue:'朝の支度で毎日息子を急かしてしまい、自分も疲れて一日が始まる', effects:['集中しにくい','体が重い'], tried:'前の晩に服を出しておいた。少し楽になった', change:'朝、出勤の時間をあと15分遅くできると助かる', helpers:['家族','学校の先生'], wishes:['一緒に考えてほしい','やり方を変えてほしい'], note:''});
+  const son = uid();
+  S.people.push({id:son, relation:'子ども', nick:'息子'});
+  S.strengths.picked = ['段取り力','聞く力','ねばり強さ'];
+  S.strengths.possible = '職場に、朝の時間の相談をしてみたい。テニスの初心者クラスの手伝いもしてみたい';
+  S.strengths.resources = ['家族','学校・園の先生','コーチ・仲間','自分の時間'];
+  S.strengths.resNote = '担任の先生は連絡帳で相談しやすい。職場の上司には、家のことをまだ話せていない';
+  S.strengths.episodes.push({id:uid(), date:daysAgo(9), strength:'聞く力', scene:'息子が学校の話をしたとき、口をはさまずに最後まで聞けた'});
+  S.strengths.episodes.push({id:uid(), date:daysAgo(2), strength:'段取り力', scene:'前の晩に朝の順番を紙に書いたら、朝が少し楽だった'});
+  S.cans.push({id:uid(), date:daysAgo(7), person:son, area:'身じたく', text:'朝の支度', level:'2', cond:'順番を紙に書いて渡す。急がせない', support:'最初の一つだけ声をかける'});
+  S.cans.push({id:uid(), date:daysAgo(7), person:son, area:'学習・仕事', text:'宿題', level:'3', cond:'時間を決めて、終わりを見せる', support:'横に座る。問題を一つずつ区切る'});
+  S.cans.push({id:uid(), date:daysAgo(5), person:son, area:'人との関わり', text:'初めての場所であいさつ', level:'4', cond:'前もって写真で場所を見せると入りやすい', support:'先に親が声をかける'});
+  S.cans.push({id:uid(), date:daysAgo(2), person:son, area:'遊び・楽しみ', text:'電車の図鑑を読む、時刻表を調べる', level:'1', cond:'', support:''});
+  S.cans.push({id:uid(), date:daysAgo(2), person:son, area:'気持ちの切り替え', text:'予定が変わったとき', level:'3', cond:'変わることを先に伝える。代わりの予定を示す', support:'少し待つ。落ち着く場所に行く'});
+  S.tennis.push({id:uid(), date:daysAgo(7), scene:'train', timing:'あと', body:3, mind:4, theme:'足を止めない', good:'最後まで動けた', challenge:'', hard:'', next:'ボレーの練習'});
+  S.vol.push({id:uid(), date:daysAgo(10), activity:'テニス教室の手伝い', role:'受付', hours:'1.5', feelings:['役に立てた'], learned:''});
+  S.pending.push({id:uid(), date:daysAgo(6), text:'学校の提出物（就学援助の書類）'});
+  S.pending.push({id:uid(), date:daysAgo(3), text:'職場に、朝の時間を相談する'});
+  S.steps.push({id:uid(), date:daysAgo(6), source:'mental', kind:'act', size:'s', text:'いまの気持ちを一言だけ書いておく', plan:'寝る前に', status:'done'});
+  S.steps.push({id:uid(), date:daysAgo(5), source:'common', kind:'rest', text:'今日は休む', plan:'', status:'done'});
+  S.steps.push({id:uid(), date:daysAgo(4), source:'pending', kind:'act', size:'s', text:'「学校の提出物（就学援助の書類）」の最初の5分だけ', plan:'夕食のあと、台所で', status:'some', note:'封筒を出して、名前だけ書いた'});
+  S.steps.push({id:uid(), date:daysAgo(3), source:'common', kind:'adjust', text:'周りに調整を頼む', plan:'', status:'skip', note:'上司に朝の相談をするつもりだったが、今日は言えなかった'});
+  S.steps.push({id:uid(), date:daysAgo(2), source:'strength', kind:'act', size:'s', text:'自分の強みを一つ選んで、今日どこで使うか決める', plan:'', status:'done', note:'段取り力。朝の順番を紙に書いた'});
+  S.steps.push({id:uid(), date:daysAgo(1), source:'can', kind:'act', size:'m', text:'「少しの手助けでできる」ことを一つ、本人に任せてみる', plan:'朝、息子に', status:'done', note:'最初の一声だけで、あとは自分で支度できた'});
+  S.steps.forEach(s => { s.note = NOTES[s.source] ? s.source : 'mental'; });
+  S.pending.forEach(p => { p.note = 'mental'; });
+  return S;
+}
+function filterApp(S){
+  S.owned = ['can']; S.notes = ['can'];
+  S.steps = S.steps.filter(x => (NOTES[x.source] ? x.source : 'mental') === 'can');
+  S.pending = 'can' === 'mental' ? S.pending : [];
+  if ('can' !== 'mental') { S.days = {}; S.sorts = []; }
+  if ('can' !== 'strength') S.strengths = {picked:[], possible:'', resources:[], resNote:'', episodes:[]};
+  if ('can' !== 'can') { S.cans = []; S.people = []; }
+  if ('can' !== 'tennis') S.tennis = [];
+  if ('can' !== 'volunteer') S.vol = [];
+  return S;
+}
+function blankState(){
+  return {v:0, sample:false, owned:['mental'], notes:['mental'], days:{}, energy:{}, sorts:[], people:[], strengths:{picked:[], possible:'', resources:[], resNote:'', episodes:[]}, cans:[], tennis:[], vol:[], steps:[], pending:[]};
+}
+function normalize(d){
+  const b = blankState();
+  if (!d || typeof d !== 'object') return b;
+  const o = Object.assign(b, d);
+  o.owned = Array.isArray(d.owned) ? NOTE_ORDER.filter(k => d.owned.includes(k)) : ['mental'];
+  o.notes = Array.isArray(d.notes) ? NOTE_ORDER.filter(k => d.notes.includes(k) && o.owned.includes(k)) : [...o.owned];
+  o.strengths = Object.assign({picked:[], possible:'', resources:[], resNote:'', episodes:[]}, d.strengths || {});
+  ['sorts','people','cans','tennis','vol','steps','pending'].forEach(k => { if (!Array.isArray(o[k])) o[k] = []; });
+  if (!o.days || typeof o.days !== 'object') o.days = {};
+  if (!o.energy || typeof o.energy !== 'object') o.energy = {};
+  /* v0.6以前の記録：一歩・先延ばしを、どのノートのものかに振り分ける（共通・自分で決めた等はメンタルヘルスへ） */
+  o.steps.forEach(s => { if (!NOTES[s.note]) s.note = NOTES[s.source] ? s.source : 'mental'; });
+  o.pending.forEach(p => { if (!NOTES[p.note]) p.note = 'mental'; });
+  return o;
+}
+
+/* ---------- 保存（この試作専用のキーだけを使う） ---------- */
+let remember = false, S;
+function store(){ try { return window.localStorage; } catch(e) { return null; } }
+(function load(){
+  const ls = store();
+  S = filterApp(blankState());
+  if (!ls) return;
+  try {
+    if (ls.getItem(PROTO_PREF) !== '0') {
+      remember = true;
+      ls.setItem(PROTO_PREF, '1');
+      const raw = ls.getItem(PROTO_KEY);
+      if (raw) S = normalize(JSON.parse(raw));
+    }
+  } catch(e) { remember = false; }
+})();
+function save(){
+  if (!remember || onProdHost) return;
+  const ls = store(); if (!ls) return;
+  try { ls.setItem(PROTO_KEY, JSON.stringify(S)); } catch(e) { toast('この端末には保存できませんでした'); }
+}
+function setRemember(on){
+  const ls = store();
+  if (on && (onProdHost || !ls)) { toast('この場所では、端末への保存は使えません'); return; }
+  remember = on;
+  try {
+    if (on) { ls.setItem(PROTO_PREF, '1'); save(); toast('この端末のブラウザに残します'); }
+    else { ls.setItem(PROTO_PREF, '0'); ls.removeItem(PROTO_KEY); toast('端末への保存をやめました。記録はこのタブ限りです'); }
+  } catch(e) { remember = false; toast('この端末には保存できませんでした'); }
+}
+function wipeProto(){
+  const ls = store();
+  try { if (ls) { ls.removeItem(PROTO_KEY); ls.removeItem(PROTO_PREF); } } catch(e) {}
+  remember = false;
+}
+
+/* ---------- 画面の状態 ---------- */
+let cur = 'can', moreOther = false, tab = 'home', noteSub = '', mentalSub = 'sort', stepFilter = 'all', pendingDel = '', confirmWipe = false, confirmEmpty = false, showWhy = true, moreToday = false;
+let codeMsg = '';
+let personId = '', personEdit = null;
+let day = Object.assign({mood:0, feelings:[], energy:0, note:''}, S.days[todayKey()] || {});
+const newDraft = () => ({theme:'', issue:'', effects:[], tried:'', change:'', helpers:[], wishes:[], note:''});
+let draft = newDraft(), qi = 0;
+let ep = {s:'', scene:''}, cn = {area:'', text:'', level:'', cond:'', support:''};
+const newTn = (scene='train') => ({date:todayKey(), scene, timing:'あと', body:0, mind:0, theme:'', good:'', challenge:'', hard:'', next:''});
+const newVo = () => ({date:todayKey(), activity:'', role:'', hours:'', feelings:[], learned:''});
+let tn = newTn(), vo = newVo();
+let memoPick = {day:true, sort:true, strength:false, can:false, step:true};
+const neObj = { get v(){ return S.energy[cur+'|'+todayKey()] || 0; }, set v(x){ S.energy[cur+'|'+todayKey()] = x; } };
+const ctx = {ne:()=>neObj, day:()=>day, draft:()=>draft, ep:()=>ep, cn:()=>cn, tn:()=>tn, vo:()=>vo, pe:()=>personEdit, sp:()=>S.strengths};
+const curPerson = () => S.people.find(p=>p.id===personId) || S.people[0] || null;
+const personLabel = p => p ? (p.nick || p.relation) : '';
+const on = k => S.owned.includes(k);
+const owned = k => S.owned.includes(k);
+/* 解放コード（試作用）。本物の販売時は、ノートごとに別のコードを用意して公式LINEで渡す。
+   1枚のHTMLではコードを完全には隠せないため、小規模・顔の見える販売の間の仕組みとする */
+const UNLOCK = {'COMPASS-MH-2026':'mental', 'COMPASS-ST-2026':'strength', 'COMPASS-CM-2026':'can', 'COMPASS-TN-2026':'tennis', 'COMPASS-VO-2026':'volunteer'};
+const LINE_URL = 'https://lin.ee/91tbfec';
+const NOTE_PITCH = {
+  mental:'困りごとを7つの質問で整理し、相談メモにまとめます。',
+  strength:'自分の強み・可能性・頼れる人や場所を見つけ、一歩の材料にします。',
+  can:'支えている方の「できる条件」と「必要な支え」を地図にします。',
+  tennis:'練習・試合・休みの日のコンディションと、できたプレーを残します。',
+  volunteer:'参加した活動と、感じたこと・学んだことを残します。'
+};
+
+function toast(t){ const el = $('#toast'); el.textContent = t; el.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => el.hidden = true, 2400); }
+function delBtn(kind, id){
+  const key = kind + ':' + id;
+  return pendingDel === key
+    ? `<span class="del"><button type="button" class="link warn" data-del-ok="${key}">削除する</button><button type="button" class="link" data-del-cancel="1">やめる</button></span>`
+    : `<span class="del"><button type="button" class="link" data-del="${key}">削除</button></span>`;
+}
+const scaleBtns = (path, labels, cur) => `<div class="scale">${labels.map((l,i)=>`<button type="button" data-pick="${path}" data-val="${i+1}" ${pressed(cur===i+1)}><span class="dot" style="width:${8+i*3}px;height:${8+i*3}px"></span>${l}</button>`).join('')}</div>`;
+const chipSet = (path, items, arr) => `<div class="chips">${items.map(x=>`<button type="button" class="chip" data-toggle="${path}" data-val="${esc(x)}" ${pressed(arr.includes(x))}>${esc(x)}</button>`).join('')}</div>`;
+const COURT = `<svg class="court-lines" viewBox="0 0 170 120" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="10" y="10" width="150" height="100"/><path d="M10 30h150M10 90h150M45 30v60M125 30v60M45 60h80M85 10v100"/></svg>`;
+
+/* ---------- できたこと（行動の結果もここに集まる） ---------- */
+function doneSteps(){ return S.steps.filter(s=>s.kind!=='hold' && (s.status==='done'||s.status==='some')); }
+
+/* ================= 今日の一歩（主役） ================= */
+const STATUS = {done:'できた', some:'少しできた', skip:'見送り'};
+const srcName = s => s.source==='common' ? (KIND_LABEL[s.kind]||'共通') : s.source==='pending' ? '先延ばしていたこと' : s.source==='own' ? '自分で決めた' : (NOTES[s.source]?.name || 'その他');
+function saveDayNow(){ if (day.mood || day.energy || day.feelings.length || day.note.trim()) { S.days[todayKey()] = {...day, feelings:[...day.feelings]}; save(); } }
+function weekStrip(){
+  return `<div class="week" aria-label="この7日の一歩">${last7().map(k=>{ const st = S.steps.filter(x=>x.note===cur && x.date===k && x.kind!=='hold'); const r = S.steps.find(x=>x.note===cur && x.date===k && x.kind==='rest' && x.status==='done');
+    const cls = st.some(x=>x.status==='done') ? 'done' : st.some(x=>x.status==='some') ? 'some' : r ? 'rest' : '';
+    return `<i class="${cls} ${k===todayKey()?'today':''}" title="${fmt(k)}">${short(k).split('/')[1]}</i>`; }).join('')}</div>
+  <p class="help">色がついた日は、一歩ができた日・少しできた日・休むと決めた日です。何日続いたかは数えません。</p>`;
+}
+function backBar(){
+  return `<div class="backbar"><a class="back" href="./index.html"><span aria-hidden="true">←</span> 表紙にもどる</a><span class="pill ${NOTES[cur].about}">${noteTitle(cur)}</span></div>`;
+}
+/* ================= 最初の画面：ノートを選ぶ ================= */
+function vPick(){
+  const mine = NOTE_ORDER.filter(owned), locked = NOTE_ORDER.filter(k=>!owned(k));
+  return `${S.sample ? `<div class="card notice"><h2>架空のデータで動いています</h2><p class="help">小学生の息子を育てながら働く保護者、という想定の架空の記録です。実際の方の記録は入っていません。設定から、空の状態で始めることもできます。</p></div>` : ''}
+  <div class="block"><span class="eyebrow">${fmt(todayKey())}</span><h1>どのノートを開きますか</h1><p class="lead">ノートは一冊ずつ独立しています。開いたノートの中に、そのノートの「今日の一歩」と記録があります。</p></div>
+  <div class="picks">${mine.map(k=>{ const t = S.steps.filter(s=>s.note===k && s.date===todayKey());
+    return `<button class="pick" type="button" data-enter="${k}"><span class="pick-head"><b>${noteTitle(k)}</b><span class="pill ${NOTES[k].about}">${ABOUT[NOTES[k].about]}</span></span><small>${NOTES[k].desc}</small><span class="pick-today">${t.length ? `今日の一歩：${esc(t[0].text)}` : '今日の一歩：まだ選んでいません'}</span><span class="pick-go" aria-hidden="true">開く →</span></button>`; }).join('')}</div>
+  ${locked.length ? `<div class="card"><h2>ほかのノート（別売り）</h2><p class="help">ノートは一冊ずつ別売りです。どのノートにも、そのノート専用の「今日の一歩」が付いています。</p>
+  <div class="opts">${locked.map(k=>`<button class="opt locked" type="button" data-note-info="${k}"><span class="about"><b>${noteTitle(k)}</b><span class="pill lock">別売り</span></span><small>${NOTE_PITCH[k]}</small></button>`).join('')}</div></div>` : ''}`;
+}
+/* ================= ノートの中：今日の一歩（そのノート専用） ================= */
+function curEnergy(){ return cur==='mental' ? day.energy : (S.energy[cur+'|'+todayKey()] || 0); }
+function vHome(){
+  const k = cur;
+  const todays = S.steps.filter(s=>s.date===todayKey() && s.note===k);
+  const e = curEnergy(), lowE = e && e <= 2, hiE = e >= 4;
+  const low = k==='mental' && (day.mood === 1 || (day.mood && day.mood <= 2 && e === 1));
+  const ideas = STEP_IDEAS[k].filter(([,sz]) => !e || hiE || sz==='s' || e===3);
+  const pend = S.pending.filter(p=>p.note===k);
+  return `${backBar()}
+  <div class="block"><span class="eyebrow">${fmt(todayKey())}</span><h1>今日の一歩を、一つだけ</h1><p class="lead">まず今日の余力を選びます。それに合った大きさの一歩が出てきます。</p></div>
+  <div class="card">
+    <div class="block"><span class="label">今日の余力 <span class="help">あと何かをする力</span></span>${scaleBtns(k==='mental'?'day.energy':'ne.v', ENERGY, e)}</div>
+    ${k==='mental' ? `<div class="block"><span class="label">気分 <span class="help">任意</span></span>${scaleBtns('day.mood', MOODS, day.mood)}</div>
+    <details class="more" ${moreToday?'open':''} data-more="today"><summary>もう少し書く</summary><div>
+      <div class="block"><span class="label">いま近い気持ち <span class="help">いくつでも</span></span>${chipSet('day.feelings', FEELINGS, day.feelings)}</div>
+      <div class="block"><label class="label" for="dayNote">ひとこと</label><textarea id="dayNote" data-bind="day.note" placeholder="今日あったこと、気になっていること">${esc(day.note)}</textarea></div></div></details>` : ''}
+  </div>
+  ${low ? `<div class="card notice"><h2>つらさが強い日ですね</h2><p>今日は何かを頑張るより、休むことを優先してかまいません。一人で抱えずに、誰かに知らせることもできます。</p><button class="btn ghost" type="button" data-open-help>相談できる先を見る</button></div>` : ''}
+  <div class="card"><h2>今日の一歩</h2>
+  ${todays.length ? todays.map(s=>`<div class="step-now"><span class="kind">${srcName(s)}</span><div class="row" style="align-items:flex-start"><span class="big" style="flex:1">${esc(s.text)}</span>${delBtn('step', s.id)}</div>
+    <div class="block"><label class="help" for="plan-${s.id}">いつ・どこで（〜したら、〜する）</label><input type="text" id="plan-${s.id}" data-plan="${s.id}" value="${esc(s.plan)}" placeholder="たとえば「夕食のあとに、台所で」"></div>
+    ${s.kind==='hold' ? '<p class="help">「今日は決めない」には、できた・できないの印をつけません。</p>' : `<div class="block"><span class="label">夜のふりかえり</span><div class="status">${Object.entries(STATUS).map(([kk,l])=>`<button type="button" class="chip" data-status="${s.id}" data-val="${kk}" ${pressed(s.status===kk)}>${l}</button>`).join('')}</div>
+    <input type="text" data-snote="${s.id}" value="${esc(s.note||'')}" placeholder="一言（任意）" aria-label="ふりかえりの一言"></div>`}
+    ${s.status==='skip'?'<p class="help">見送ると決めたことも、自分の状態に合わせた判断です。</p>':''}</div>`).join('') : `<p class="empty">${e ? 'まだ選んでいません。下から一つ選んでください。' : '余力を選ぶと、合った大きさの一歩が出てきます。'}</p>`}</div>
+  <div class="card"><h2>小さな行動から選ぶ</h2>
+    ${!e ? '<p class="help">余力を選ぶと、今日に合う大きさだけに絞られます。</p>' : lowE ? '<p class="help">余力が少ない日でもできる一歩だけを出しています。</p>' : ''}
+    <div class="opts">${ideas.map(([t,sz])=>`<button class="opt" type="button" data-add-step="${esc(t)}" data-kind="act" data-size="${sz}" data-src="${k}"><b>${esc(t)}</b></button>`).join('')}</div></div>
+  <div class="card"><h2>行動のほかに選べること</h2>${lowE ? '<p class="help">今日は余力が少なめです。こちらから選ぶのも、立派な一歩です。</p>' : ''}
+    <div class="sup">${SUPPORT_STEPS.map(([t,kk,h])=>`<button type="button" data-add-step="${esc(t)}" data-kind="${kk}" data-src="common"><b>${t}</b><small>${h}</small></button>`).join('')}</div></div>
+  <div class="card"><details class="more" ${moreOther?'open':''} data-more="other"><summary>ほかの決め方（先延ばしていること・自分で決める）</summary><div>
+    <div class="block"><span class="label">先延ばしていること</span><p class="help">全部やろうとせず、「最初の5分だけ」を今日の一歩にできます。</p>
+    ${pend.length ? pend.map(p=>`<div class="entry"><div class="meta"><b>${esc(p.text)}</b>${delBtn('pending', p.id)}</div><button class="link" type="button" data-pending-step="${p.id}">最初の5分だけを、今日の一歩にする</button></div>`).join('') : '<p class="empty">まだありません。</p>'}
+    <div class="inline"><input type="text" id="pendingText" aria-label="先延ばしていること" placeholder="たとえば「提出物を出す」"><button class="btn ghost" type="button" data-act="addPending">加える</button></div></div>
+    <div class="block"><label class="label" for="ownStep">自分で決める</label><input type="text" id="ownStep" placeholder="たとえば「お茶の時間をとる」">
+    <label class="help" for="ownPlan">いつ・どこで（任意）</label><input type="text" id="ownPlan" placeholder="たとえば「昼休みに、外で」">
+    <button class="btn ghost" type="button" data-act="ownStep">この一歩を加える</button></div></div></details></div>
+  ${k==='mental' ? `<div class="card"><h2>一歩が決められない日は</h2><p class="help">決められないのは、整理がまだなのかもしれません。困りごとを順番に言葉にしてから、戻ってこられます。</p>
+    <button class="btn ghost" type="button" data-open-mental="sort">困りごとを整理する</button></div>` : ''}
+  <div class="card"><h2>この7日</h2>${weekStrip()}</div>`;
+}
+
+/* ================= ノート ================= */
+function vNotes(){
+  const V = {mental:vMental, strength:vStrength, can:vCan, tennis:vTennis, volunteer:vVol}[cur];
+  return backBar() + V() + `<button class="btn ghost" type="button" data-tab="home">このノートの「今日の一歩」へ</button>`;
+}
+function chooserCard(){
+  const mine = NOTE_ORDER.filter(owned), locked = NOTE_ORDER.filter(k=>!owned(k));
+  return `<div class="card"><h2>持っているノート</h2><p class="help">押すと、そのノートを開きます。</p>
+  <div class="opts">${mine.map(k=>`<button class="opt" type="button" data-enter="${k}"><span class="about"><b>${noteTitle(k)}</b><span class="pill own">持っている</span></span><small>${NOTES[k].desc}</small></button>`).join('')}</div></div>
+  ${locked.length ? `<div class="card"><h2>ほかのノート（別売り）</h2>
+  <div class="opts">${locked.map(k=>`<button class="opt locked" type="button" data-note-info="${k}"><span class="about"><b>${noteTitle(k)}</b><span class="pill lock">別売り</span></span><small>${NOTE_PITCH[k]}</small></button>`).join('')}</div>
+  <p class="help">価格・購入方法・購入後の受け渡しは未決定で、この試作では購入できません。</p></div>` : ''}`;
+}
+function sheetNoteInfo(k){
+  const n = NOTES[k];
+  return `<div class="row" style="align-items:center"><h1 style="flex:3">${noteTitle(k)}</h1><button class="icon-btn" type="button" data-act="closeSheet" style="flex:0 0 auto">閉じる</button></div>
+  <div class="card"><span class="about"><span class="pill lock">別売り</span><span class="pill ${n.about}">${ABOUT[n.about]}</span></span><p>${NOTE_PITCH[k]}</p>
+    <p class="help">このノートにも、このノート専用の「今日の一歩」が付いています。買い足すと、最初の画面にこのノートが並び、選んで開けるようになります。</p>
+    <div class="block"><span class="label">このノートから出る一歩の例</span><div class="opts">${STEP_IDEAS[k].map(([t])=>`<div class="opt locked"><b>${esc(t)}</b></div>`).join('')}</div></div></div>
+  <div class="card"><h2>買い足すには</h2><p>COMPASS公式LINEで購入を受け付け、解放コードをお渡しします。コードを設定の「解放コードを入力」に入れると、このノートが使えるようになります。</p>
+    <p class="help">価格は未定です。この試作では、まだ購入を受け付けていません。</p>
+    <a class="btn ghost" href="${LINE_URL}" target="_blank" rel="noopener" style="text-align:center;text-decoration:none;display:block">COMPASS公式LINEを開く</a>
+    <button class="btn quiet" type="button" data-act="toCode">解放コードを入力する</button></div>
+  <div class="card notice"><h2>試作の確認用</h2><p class="help">画面を確かめるために、コードなしで持っている状態にできます。</p>
+    <button class="btn ghost" type="button" data-demo-own="${k}">デモとして、このノートを持っている状態にする</button></div>`;
+}
+
+/* --- メンタルヘルス --- */
+function vMental(){
+  if (mentalSub==='today') mentalSub = 'sort';
+  const seg = `<div class="seg">${[['sort','整理する'],['memo','相談メモ']].map(([k,l])=>`<button type="button" class="chip" data-msub="${k}" ${pressed(mentalSub===k)}>${l}</button>`).join('')}</div>`;
+  return `<div class="block"><span class="eyebrow">MENTAL HEALTH</span><h1>メンタルヘルスノート</h1><p class="help">今日の気分と余力は、「今日の一歩」の画面で記録します。</p></div>` + seg + ({sort:vMSort, memo:vMMemo}[mentalSub])();
+}
+const QUESTIONS = [
+  {t:'どのことを整理しますか', why:'テーマを先に決めると、話が広がりすぎず、いま扱うことに集中できます。', r:()=>`<div class="opts">${Object.entries(THEMES).map(([k,t])=>`<button class="opt" type="button" data-pick="draft.theme" data-val="${k}" ${pressed(draft.theme===k)}><b>${t.name}</b><small>${t.hint}</small></button>`).join('')}</div>`},
+  {t:'気になっていること、あったことは？', why:'あったことと、そのときの気持ちを分けて書けると、整理しやすくなります。相手の気持ちを決めつけなくて大丈夫です。', r:()=>`<label class="label" for="q-issue">気になっていること</label><textarea id="q-issue" data-bind="draft.issue" placeholder="短くて大丈夫です">${esc(draft.issue)}</textarea>`},
+  {t:'そのことで、自分にどんな影響がありますか', why:'生活やからだへの影響を確かめると、休みや手助けが必要かどうかを考える手がかりになります。', r:()=>`<span class="label">当てはまるもの <span class="help">いくつでも</span></span>${chipSet('draft.effects', EFFECTS, draft.effects)}`},
+  {t:'もう試したこと、助けになったことは？', why:'うまくいかなかった工夫にも、その人の力が表れています。助けになった条件も大切な情報です。', r:()=>`<label class="label" for="q-tried">試したこと・助けになったこと</label><textarea id="q-tried" data-bind="draft.tried" placeholder="少しでも楽になったことがあれば">${esc(draft.tried)}</textarea>`},
+  {t:'周りの何が変わると助かりますか', why:'自分が変わることだけが答えではありません。予定、やり方、環境を変えてもらうことも、立派な選択肢です。', r:()=>`<label class="label" for="q-change">変わると助かること</label><textarea id="q-change" data-bind="draft.change" placeholder="たとえば「練習の量」「声のかけ方」「予定」">${esc(draft.change)}</textarea>`},
+  {t:'話せそうな人はいますか', why:'家やチームの人に話しにくいときは、学校の先生や、外の大人も選べます。「まだいない」も大切な答えです。', r:()=>`<span class="label">話せそうな人 <span class="help">いくつでも</span></span>${chipSet('draft.helpers', HELPERS, draft.helpers)}`},
+  {t:'話した人に、どうしてほしいですか', why:'してほしいことを言葉にしておくと、相談のときに伝えやすくなります。', r:()=>`<span class="label">してほしいこと <span class="help">いくつでも</span></span>${chipSet('draft.wishes', WISHES, draft.wishes)}`}
+];
+function sortRows(s){
+  const v = x => (Array.isArray(x) ? x.length : String(x||'').trim()) ? esc(Array.isArray(x) ? x.join('、') : x) : '<em class="none">未回答</em>';
+  return `<dl class="kv"><dt>テーマ</dt><dd>${s.theme?THEMES[s.theme].name:'<em class="none">未回答</em>'}</dd><dt>気になること</dt><dd>${v(s.issue)}</dd><dt>影響</dt><dd>${v(s.effects)}</dd><dt>試したこと</dt><dd>${v(s.tried)}</dd><dt>変わると助かること</dt><dd>${v(s.change)}</dd><dt>話せそうな人</dt><dd>${v(s.helpers)}</dd><dt>してほしいこと</dt><dd>${v(s.wishes)}</dd></dl>`;
+}
+function vMSort(){
+  if (qi >= QUESTIONS.length) return `<div class="card"><h2>ここまでのふりかえり</h2><p class="help">答えていない質問は「未回答」のままです。答えなかったことも大丈夫です。</p>${sortRows(draft)}</div>
+    <div class="stack"><button class="btn" type="button" data-act="saveSort">保存して、今日の一歩を選ぶ</button><button class="btn quiet" type="button" data-act="back">戻って直す</button></div>`;
+  const q = QUESTIONS[qi];
+  return `<div class="block"><span class="help">質問 ${qi+1} / ${QUESTIONS.length}</span><div class="progress" aria-hidden="true">${QUESTIONS.map((_,i)=>`<i class="${i<=qi?'on':''}"></i>`).join('')}</div><h2>${q.t}</h2></div>
+  ${showWhy ? `<div class="why"><b>この質問をする理由</b>${q.why}</div>` : ''}
+  <div class="card">${q.r()}</div>
+  <div class="row">${qi>0?`<button class="btn quiet" type="button" data-act="back">戻る</button>`:''}<button class="btn ghost" type="button" data-act="skip">とばす</button><button class="btn" type="button" data-act="next">${qi===QUESTIONS.length-1?'ふりかえりへ':'次へ'}</button></div>
+  <p class="help">どの質問も、とばして先へ進めます。途中でやめても大丈夫です。</p>
+  ${S.sorts.length && qi===0 ? `<div class="card"><h2>これまでの整理</h2>${S.sorts.slice(-3).reverse().map(s=>`<div class="entry"><div class="meta"><b>${fmt(s.date)}・${s.theme?THEMES[s.theme].name:'テーマ未回答'}</b>${delBtn('sort', s.id)}</div><span>${esc(s.issue)||'<em class="none">未回答</em>'}</span></div>`).join('')}</div>` : ''}`;
+}
+function memoText(){
+  const L = [`COMPASS 相談メモ（試作）　作成日：${fmt(todayKey())}`, '自分で入力した内容をまとめたメモです。医療的な評価や診断ではありません。', ''];
+  if (memoPick.day) { const ks = last7().filter(k=>S.days[k]); if (ks.length) { L.push('■ 最近の様子'); ks.forEach(k=>{const e=S.days[k]; L.push(`${short(k)} 気分：${MOODS[e.mood-1]||'—'}／余力：${ENERGY[e.energy-1]||'—'}${e.feelings?.length?`／${e.feelings.join('・')}`:''}${e.note?`／${e.note}`:''}`);}); L.push(''); } }
+  if (memoPick.sort) { const s = S.sorts.at(-1); if (s) { L.push(`■ 整理したこと（${fmt(s.date)}）`); const add=(l,x)=>{ const t = Array.isArray(x)?x.join('、'):String(x||'').trim(); if (t) L.push(`${l}：${t}`); };
+    add('テーマ', s.theme?THEMES[s.theme].name:''); add('気になること', s.issue); add('影響', s.effects); add('試したこと', s.tried); add('変わると助かること', s.change); add('話せそうな人', s.helpers); add('してほしいこと', s.wishes); L.push(''); } }
+  if (memoPick.strength && on('strength')) { const sp = S.strengths; if (sp.picked.length || sp.possible || sp.resources.length) { L.push('■ 自分の強み・可能性・社会資源'); if (sp.picked.length) L.push(`強み：${sp.picked.join('、')}`); if (sp.possible) L.push(`やってみたいこと：${sp.possible}`); if (sp.resources.length) L.push(`頼れる人・場所：${sp.resources.join('、')}${sp.resNote?`（${sp.resNote}）`:''}`); L.push(''); } }
+  if (memoPick.can && on('can')) { S.people.forEach(p => { const cs = S.cans.filter(c=>c.person===p.id); if (cs.length) { L.push(`■ ${personLabel(p)}のできることマップ`); cs.forEach(c=>L.push(`${c.area}／${c.text}：${LEVEL_NAME[c.level]}${c.cond?`（条件：${c.cond}）`:''}${c.support?`（支え：${c.support}）`:''}`)); L.push(''); } }); }
+  if (memoPick.step) { const ds = doneSteps().filter(x=>x.note==='mental').slice(-5); if (ds.length) { L.push('■ 最近できた一歩'); ds.forEach(x=>L.push(`${short(x.date)} ${x.text}（${STATUS[x.status]}）${x.note?`：${x.note}`:''}`)); L.push(''); } }
+  return L.join('\n').trim();
+}
+function vMMemo(){
+  const items = [['day','最近の様子（7日分）', true],['sort','整理したこと', true],['step','このノートで最近できた一歩', true]];
+  return `<div class="card"><h2>メモに入れる項目</h2><div class="stack">${items.map(([k,l])=>`<label class="check"><input type="checkbox" data-memo-pick="${k}" ${memoPick[k]?'checked':''}>${l}</label>`).join('')}</div></div>
+  <textarea class="memo" id="memoBox" readonly aria-label="相談メモ">${esc(memoText())}</textarea>
+  <button class="btn" type="button" data-act="copyMemo">メモをコピーする</button>
+  <p class="help">選んだ項目だけでメモを作ります。送信はされません。</p>`;
+}
+
+/* --- 支えている方（ストレングス・できることマップ共通） --- */
+function personCard(){
+  if (personEdit) return `<div class="card"><h2>${personEdit.id ? '支えている方の情報を直す' : '支えている方を登録する'}</h2>
+    <p class="help">本名・住所・診断名は入れないでください。呼び方は「母」「息子」など、自分が分かるもので大丈夫です。</p>
+    <div class="block"><span class="label">関係</span><div class="chips">${RELATIONS.map(r=>`<button type="button" class="chip" data-pick="pe.relation" data-val="${r}" ${pressed(personEdit.relation===r)}>${r}</button>`).join('')}</div></div>
+    <div class="block"><label class="label" for="pe-nick">呼び方 <span class="help">任意</span></label><input type="text" id="pe-nick" data-bind="pe.nick" value="${esc(personEdit.nick)}" placeholder="たとえば「母」「息子」"></div>
+    <div class="row"><button class="btn quiet" type="button" data-act="cancelPerson">やめる</button><button class="btn" type="button" data-act="savePerson">保存する</button></div></div>`;
+  if (!S.people.length) return `<div class="card"><h2>支えている方を登録する</h2><p class="help">このノートは、支えている方について書くノートです。対象は限定しません。認知症のある親、見通しがないと不安になる子ども、支援している利用者の方など、どなたについても書けます。</p><button class="btn" type="button" data-act="addPerson">登録する</button></div>`;
+  const p = curPerson();
+  return `<div class="card"><div class="row" style="align-items:center"><h2 style="flex:3">誰について書きますか</h2><button class="link" type="button" data-act="addPerson" style="flex:0 0 auto">追加</button></div>
+    <div class="chips">${S.people.map(x=>`<button type="button" class="chip" data-person="${x.id}" ${pressed(x.id===p.id)}>${esc(personLabel(x))}</button>`).join('')}</div>
+    <div class="row"><button class="link" type="button" data-act="editPerson">${esc(personLabel(p))}の情報を直す</button>${delBtn('person', p.id)}</div></div>`;
+}
+function vStrength(){
+  const sp = S.strengths, all = [...new Set([...STRENGTHS, ...sp.picked])], res = [...new Set([...RESOURCES, ...sp.resources])], eps = sp.episodes.slice().reverse().slice(0,10);
+  return `<div class="block"><span class="eyebrow">STRENGTHS</span><h1>ストレングスノート</h1><p class="lead">自分の強み・可能性・社会資源を見つけます。</p></div>
+  <div class="why"><b>このノートのねらい</b>困りごとだけでなく、もともと持っている力、やってみたいこと、頼れる人や場所に目を向けると、次の一歩を自分の力で選びやすくなります。強みは、性格だけでなく、環境や役割の中で生かせるものです。</div>
+  <div class="card"><h2>わたしの強み</h2><span class="help">当てはまるものを、いくつでも。</span>${chipSet('sp.picked', all, sp.picked)}
+    <div class="inline"><input type="text" id="ownStrength" aria-label="自分の言葉で強みを加える" placeholder="自分の言葉で加える"><button class="btn ghost" type="button" data-act="addStrength">加える</button></div></div>
+  <div class="card"><h2>可能性・やってみたいこと</h2><span class="help">できるかどうかは、まだ決めなくて大丈夫です。</span>
+    <textarea id="sp-possible" data-bind="sp.possible" placeholder="たとえば「初心者クラスの手伝いをしてみたい」">${esc(sp.possible)}</textarea></div>
+  <div class="card"><h2>社会資源（頼れる人・場所・制度）</h2><span class="help">いま使っているものも、まだ使っていないものも。</span>${chipSet('sp.resources', res, sp.resources)}
+    <div class="inline"><input type="text" id="ownResource" aria-label="頼れる人や場所を加える" placeholder="自分の言葉で加える"><button class="btn ghost" type="button" data-act="addResource">加える</button></div>
+    <div class="block"><label class="label" for="sp-resnote">補足 <span class="help">任意</span></label><textarea id="sp-resnote" data-bind="sp.resNote" placeholder="話しやすい人、まだ話せていないこと など">${esc(sp.resNote)}</textarea></div></div>
+  <div class="card"><h2>強みが出た場面</h2>
+    ${sp.picked.length ? `<div class="block"><label class="label" for="ep-s">どの強み？</label><select id="ep-s" data-bind="ep.s"><option value="">選んでください</option>${sp.picked.map(x=>`<option value="${esc(x)}" ${ep.s===x?'selected':''}>${esc(x)}</option>`).join('')}</select></div>` : '<p class="help">先に、上で強みを一つ以上選んでください。</p>'}
+    <div class="block"><label class="label" for="ep-scene">どんな場面で？</label><textarea id="ep-scene" data-bind="ep.scene" placeholder="たとえば「子どもの話を、最後まで聞けた」">${esc(ep.scene)}</textarea></div>
+    <button class="btn" type="button" data-act="addEpisode">書きとめる</button></div>
+  <div class="card"><h2>これまでの場面</h2>${eps.length ? eps.map(x=>`<div class="entry"><div class="meta"><b>${esc(x.strength)}</b>${delBtn('ep', x.id)}</div><span>${esc(x.scene)}</span><span class="help">${fmt(x.date)}</span></div>`).join('') : '<p class="empty">まだありません。</p>'}</div>`;
+}
+
+/* --- できることマップ --- */
+function vCan(){
+  const p = curPerson();
+  const head = `<div class="block"><span class="eyebrow">ABILITY MAP</span><h1>できることマップ</h1><p class="lead">支えている方の、できる条件と必要な支えを整理します。</p></div>
+  <div class="why"><b>このノートのねらい</b>「できる・できない」の二つではなく、どんな条件なら、どんな支えがあればできるのかを書きとめます。条件と支えが分かると、周りの関わり方を変えるだけで、本人ができることが増えることがあります。このマップは評価や判定ではなく、関わり方を考えるための地図です。</div>` + personCard();
+  if (!p || personEdit) return head;
+  const items = S.cans.filter(c=>c.person===p.id);
+  const byLv = l => items.filter(c=>c.level===l).length;
+  const map = CAN_AREAS.map(a => { const cs = items.filter(c=>c.area===a); if (!cs.length) return ''; const tot = cs.length;
+    return `<div class="map-row"><div class="nm"><span>${a}</span><span class="help">${tot}件</span></div><div class="bar">${LEVELS.map(([l])=>{ const n = cs.filter(c=>c.level===l).length; return n ? `<i class="lv${l}" style="width:${n/tot*100}%" title="${LEVEL_NAME[l]} ${n}"></i>` : ''; }).join('')}</div></div>`; }).join('');
+  return head + `
+  <div class="tiles" style="grid-template-columns:repeat(4,1fr)">${LEVELS.map(([l,n])=>`<div class="tile"><b>${byLv(l)}</b><span>${n}</span></div>`).join('')}</div>
+  <div class="card map"><h2>${esc(personLabel(p))}のマップ</h2>${map || '<p class="empty">まだ項目がありません。</p>'}<div class="legend">${LEVELS.map(([l,n])=>`<span><i class="lv${l}"></i>${n}</span>`).join('')}</div></div>
+  <div class="card"><h2>項目を加える</h2>
+    <div class="block"><span class="label">領域</span><div class="chips">${CAN_AREAS.map(a=>`<button type="button" class="chip" data-pick="cn.area" data-val="${a}" ${pressed(cn.area===a)}>${a}</button>`).join('')}</div></div>
+    <div class="block"><label class="label" for="cn-text">どんなこと</label><input type="text" id="cn-text" data-bind="cn.text" value="${esc(cn.text)}" placeholder="たとえば「朝の支度」「近所の散歩」"></div>
+    <div class="block"><span class="label">いまの様子</span><div class="opts">${LEVELS.map(([l,n])=>`<button class="opt" type="button" data-pick="cn.level" data-val="${l}" ${pressed(cn.level===l)}><b>${n}</b></button>`).join('')}</div></div>
+    <div class="block"><label class="label" for="cn-cond">できる条件 <span class="help">時間帯、場所、声のかけ方、順番 など</span></label><input type="text" id="cn-cond" data-bind="cn.cond" value="${esc(cn.cond)}" placeholder="たとえば「午前中」「順番を紙に書く」"></div>
+    <div class="block"><label class="label" for="cn-sup">必要な支え</label><input type="text" id="cn-sup" data-bind="cn.support" value="${esc(cn.support)}" placeholder="たとえば「横で見守る」「最初だけ声をかける」"></div>
+    <button class="btn" type="button" data-act="addCan">マップに加える</button></div>
+  <div class="card"><h2>項目の一覧</h2>${items.length ? items.slice().reverse().map(x=>`<div class="entry"><div class="meta"><b><span class="pill lv${x.level}" style="color:${x.level==='4'?'var(--muted)':'#fff'}">${LEVEL_NAME[x.level]}</span> ${esc(x.area)}／${esc(x.text)}</b>${delBtn('can', x.id)}</div>${x.cond?`<span>条件：${esc(x.cond)}</span>`:''}${x.support?`<span>支え：${esc(x.support)}</span>`:''}<span class="help">${fmt(x.date)}</span></div>`).join('') : '<p class="empty">まだありません。</p>'}</div>`;
+}
+
+/* --- テニス --- */
+function vTennis(){
+  const recent = S.tennis.filter(x=>x.date>=daysAgo(29));
+  const list = S.tennis.slice().sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:0).slice(0,10);
+  const sc = TN_SCENES[tn.scene];
+  return `<div class="card court">${COURT}<span class="eyebrow">TRAIN. PLAY. RESET.</span><h1>テニスノート</h1><p class="lead">練習も、試合も、休みの日も。自分のペースで。</p></div>
+  <div class="why"><b>このノートのねらい</b>結果ではなく、その日のコンディションと、できたプレー・挑戦・次に試したいことを残します。勝ち負けや頑張りの点数はつけません。</div>
+  <div class="tiles"><div class="tile"><b>${recent.filter(x=>x.scene==='train').length}</b><span>30日の練習</span></div><div class="tile"><b>${recent.filter(x=>x.scene==='match').length}</b><span>30日の試合</span></div><div class="tile"><b>${recent.filter(x=>x.scene==='rest').length}</b><span>30日の休み</span></div></div>
+  <div class="card"><h2>今日のテニスを記録</h2>
+    <div class="block"><span class="label">場面</span><div class="chips">${Object.entries(TN_SCENES).map(([k,v])=>`<button type="button" class="chip" data-tn-scene="${k}" ${pressed(tn.scene===k)}>${v.name}</button>`).join('')}</div></div>
+    ${tn.scene!=='rest' ? `<div class="block"><span class="label">いつの記録？</span><div class="chips">${TN_TIMING.map(t=>`<button type="button" class="chip" data-pick="tn.timing" data-val="${t}" ${pressed(tn.timing===t)}>${sc.name}の${t}</button>`).join('')}</div></div>` : ''}
+    <div class="block"><label class="label" for="tn-date">日付</label><input type="date" id="tn-date" data-bind="tn.date" value="${esc(tn.date)}"></div>
+    <div class="block"><span class="label">からだの調子</span>${scaleBtns('tn.body', COND, tn.body)}</div>
+    <div class="block"><span class="label">気持ちの調子</span>${scaleBtns('tn.mind', COND, tn.mind)}</div>
+    ${tn.scene==='rest' ? '' : `<div class="block"><label class="label" for="tn-theme">今日のテーマ</label><input type="text" id="tn-theme" data-bind="tn.theme" value="${esc(tn.theme)}" placeholder="たとえば「足を止めない」"></div>`}
+    <div class="block"><label class="label" for="tn-good">${tn.scene==='rest'?'休みの日にできたこと':'できたプレー'}</label><textarea id="tn-good" data-bind="tn.good" placeholder="${tn.scene==='rest'?'しっかり寝た、好きなことをした など':'小さなことで大丈夫です'}">${esc(tn.good)}</textarea></div>
+    ${tn.scene==='rest' ? '' : `<div class="block"><label class="label" for="tn-ch">挑戦したこと</label><textarea id="tn-ch" data-bind="tn.challenge">${esc(tn.challenge)}</textarea></div>
+    <div class="block"><label class="label" for="tn-hard">悔しかったこと・しんどかったこと</label><textarea id="tn-hard" data-bind="tn.hard" placeholder="書かなくても大丈夫です">${esc(tn.hard)}</textarea></div>`}
+    <div class="block"><label class="label" for="tn-next">次に試したいこと</label><textarea id="tn-next" data-bind="tn.next">${esc(tn.next)}</textarea></div>
+    <button class="btn" type="button" data-act="addTennis">記録する</button>
+    <p class="help">練習や試合がしんどいときは、休むことや、コーチに調整を頼むことも「今日の一歩」で選べます。</p></div>
+  <div class="card"><h2>これまでのテニス</h2>${list.length ? list.map(x=>{const v=TN_SCENES[x.scene]; return `<div class="entry"><div class="meta"><b><span class="pill ${v.cls}">${v.en}</span> ${fmt(x.date)}・${v.name}${x.scene!=='rest'?`の${esc(x.timing)}`:''}</b>${delBtn('tn', x.id)}</div>
+    <span class="help">からだ：${COND[x.body-1]||'—'}／気持ち：${COND[x.mind-1]||'—'}</span>${x.theme?`<span>テーマ：${esc(x.theme)}</span>`:''}${x.good?`<span>できたこと：${esc(x.good)}</span>`:''}${x.challenge?`<span>挑戦：${esc(x.challenge)}</span>`:''}${x.hard?`<span>悔しかったこと：${esc(x.hard)}</span>`:''}${x.next?`<span>次に試したいこと：${esc(x.next)}</span>`:''}</div>`;}).join('') : '<p class="empty">まだありません。</p>'}</div>`;
+}
+
+/* --- ボランティア --- */
+function vVol(){
+  const hrs = S.vol.reduce((a,x)=>a+(Number(x.hours)||0),0), list = S.vol.slice().sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:0).slice(0,10);
+  return `<div class="block"><span class="eyebrow">VOLUNTEER</span><h1>ボランティアノート</h1></div>
+  <div class="why"><b>このノートのねらい</b>誰かの役に立った経験は、自分の役割や居場所を確かめる手がかりになります。感じたことも一緒に残します。</div>
+  <div class="tiles"><div class="tile"><b>${S.vol.length}</b><span>参加した回数</span></div><div class="tile"><b>${Math.round(hrs*10)/10}</b><span>合計時間</span></div><div class="tile"><b>${new Set(S.vol.map(x=>x.activity)).size}</b><span>活動の種類</span></div></div>
+  <div class="card"><h2>活動を記録する</h2>
+    <div class="block"><label class="label" for="vo-date">日付</label><input type="date" id="vo-date" data-bind="vo.date" value="${esc(vo.date)}"></div>
+    <div class="block"><label class="label" for="vo-act">活動</label><input type="text" id="vo-act" data-bind="vo.activity" value="${esc(vo.activity)}" placeholder="たとえば「地域の清掃」"></div>
+    <div class="block"><label class="label" for="vo-role">自分の役割</label><input type="text" id="vo-role" data-bind="vo.role" value="${esc(vo.role)}" placeholder="たとえば「受付」"></div>
+    <div class="block"><label class="label" for="vo-hours">時間（時間）</label><input type="number" id="vo-hours" inputmode="decimal" min="0" step="0.5" data-bind="vo.hours" value="${esc(vo.hours)}" placeholder="2"></div>
+    <div class="block"><span class="label">感じたこと <span class="help">いくつでも</span></span>${chipSet('vo.feelings', VO_FEEL, vo.feelings)}</div>
+    <div class="block"><label class="label" for="vo-learn">学んだこと・気づいたこと</label><textarea id="vo-learn" data-bind="vo.learned">${esc(vo.learned)}</textarea></div>
+    <button class="btn" type="button" data-act="addVol">記録する</button></div>
+  <div class="card"><h2>これまでの活動</h2>${list.length ? list.map(x=>`<div class="entry"><div class="meta"><b>${fmt(x.date)}・${esc(x.activity)}</b>${delBtn('vo', x.id)}</div>${x.role?`<span>役割：${esc(x.role)}</span>`:''}${x.hours?`<span class="help">${esc(x.hours)}時間</span>`:''}${x.feelings?.length?`<span>${esc(x.feelings.join('・'))}</span>`:''}${x.learned?`<span>${esc(x.learned)}</span>`:''}</div>`).join('') : '<p class="empty">まだありません。</p>'}</div>`;
+}
+
+/* ================= 記録 ================= */
+function vLog(){
+  const k = cur, steps = S.steps.filter(x=>x.note===k);
+  let chart = '';
+  if (k==='mental') {
+    const days = last7(), W=320, H=150, top=14, base=112, st=W/7;
+    const bars = days.map((d,i)=>{ const e=S.days[d], x=i*st+st/2;
+      const lbl = `<text x="${x}" y="${base+18}" text-anchor="middle" font-size="11" fill="var(--muted)">${short(d)}</text><text x="${x}" y="${base+33}" text-anchor="middle" font-size="10" fill="var(--muted)">${fmt(d).slice(-2,-1)}</text>`;
+      if(!e||!e.mood) return `<line x1="${x-10}" x2="${x+10}" y1="${base-1}" y2="${base-1}" stroke="var(--line)" stroke-width="2" stroke-dasharray="3 3"/>${lbl}`;
+      const h=(e.mood/5)*(base-top); return `<rect x="${x-12}" y="${base-h}" width="24" height="${h}" rx="3" fill="var(--green)" opacity="${.35+e.mood*.13}"/><text x="${x}" y="${base-h-4}" text-anchor="middle" font-size="10" fill="var(--ink)">${e.mood}</text>${lbl}`; }).join('');
+    chart = `<div class="card chart"><h2>この7日間の気分</h2><p class="help">1＝とてもつらい、5＝よい。点線は記録のない日です。</p><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="直近7日間の気分"><line x1="0" x2="${W}" y1="${base}" y2="${base}" stroke="var(--line)"/>${bars}</svg></div>`;
+  }
+  const own = {mental:[...Object.keys(S.days), ...S.sorts.map(x=>x.date)], strength:S.strengths.episodes.map(x=>x.date), can:S.cans.map(x=>x.date), tennis:S.tennis.map(x=>x.date), volunteer:S.vol.map(x=>x.date)}[k];
+  const dates = [...new Set([...own, ...steps.map(x=>x.date)])].sort().reverse().slice(0,30);
+  return `${backBar()}<div class="block"><span class="eyebrow">記録</span><h1>${noteTitle(k)}の記録</h1><p class="lead">このノートに書いたことと、このノートで選んだ一歩だけを表示します。</p></div>
+  ${chart}
+  <div class="card"><h2>日付ごとの記録</h2>${dates.length ? dates.map(d=>{ const e = k==='mental' ? S.days[d] : null;
+    return `<div class="day"><h3>${fmt(d)}</h3>
+    ${e?`<p>気分：${MOODS[e.mood-1]||'—'}／余力：${ENERGY[e.energy-1]||'—'}${e.feelings?.length?`／${esc(e.feelings.join('・'))}`:''}</p>${e.note?`<p class="help">${esc(e.note)}</p>`:''}`:''}
+    ${k==='mental' ? S.sorts.filter(x=>x.date===d).map(x=>`<p>整理：${x.theme?THEMES[x.theme].name:'テーマ未回答'}「${esc(x.issue)||'未回答'}」</p>`).join('') : ''}
+    ${k==='strength' ? S.strengths.episodes.filter(x=>x.date===d).map(x=>`<p>強み：${esc(x.strength)}「${esc(x.scene)}」</p>`).join('') : ''}
+    ${k==='can' ? S.cans.filter(x=>x.date===d).map(x=>`<p>${esc(personLabel(S.people.find(p=>p.id===x.person)))}：${esc(x.area)}／${esc(x.text)}（${LEVEL_NAME[x.level]}）</p>`).join('') : ''}
+    ${k==='tennis' ? S.tennis.filter(x=>x.date===d).map(x=>`<p>${TN_SCENES[x.scene].name}${x.scene!=='rest'?`の${esc(x.timing)}`:''}${x.theme?`「${esc(x.theme)}」`:''}</p>`).join('') : ''}
+    ${k==='volunteer' ? S.vol.filter(x=>x.date===d).map(x=>`<p>${esc(x.activity)}${x.hours?` ${esc(x.hours)}時間`:''}</p>`).join('') : ''}
+    ${steps.filter(x=>x.date===d).map(x=>`<p>一歩：${esc(x.text)}${x.status?`（${STATUS[x.status]}）`:''}</p>`).join('')}</div>`; }).join('') : '<p class="empty">まだ記録がありません。</p>'}</div>`;
+}
+
+/* ================= バックアップ（コピー／貼り付け） ================= */
+let pendingRestore = null;
+const backupText = () => JSON.stringify({app:'COMPASS-notes', ver:PROTO_VER, exported:todayKey(), data:S});
+function parseBackup(t){
+  try { const j = JSON.parse(t); const d = j && j.app === 'COMPASS-notes' ? j.data : null;
+    if (!d || typeof d !== 'object' || !d.days || !Array.isArray(d.steps)) return null; return normalize(d); } catch(e) { return null; }
+}
+function backupCard(){
+  const pr = pendingRestore, n = pr ? Object.keys(pr.days).length : 0;
+  return `<div class="card"><h2>バックアップ</h2><p class="help">機種変更やブラウザの削除に備えて、記録を文字として書き出せます。書き出した内容には記録がすべて含まれます。人に見られない場所（自分だけのメモなど）に保管してください。</p>
+    <button class="btn ghost" type="button" data-act="copyBackup">バックアップをコピーする</button>
+    <div class="block"><label class="label" for="restoreText">バックアップから戻す</label><textarea id="restoreText" style="min-height:64px" placeholder="コピーしておいたバックアップを、ここに貼り付けます"></textarea>
+      <button class="btn quiet" type="button" data-act="readRestore">内容を確認する</button></div>
+    ${pr ? `<div class="card notice"><p>記録 ${n}日分、一歩 ${pr.steps.length}件、持っているノート ${pr.owned.map(k=>NOTES[k].name).join('・')||'なし'} を含むバックアップです。いまの記録は、この内容に置き換わります。</p><div class="row"><button class="btn quiet" type="button" data-act="cancelRestore">やめる</button><button class="btn danger" type="button" data-act="doRestore">置き換える</button></div></div>` : ''}</div>`;
+}
+
+/* ================= 設定・案内 ================= */
+function sheetSettings(){
+  return `<div class="row" style="align-items:center"><h1 style="flex:3">設定</h1><button class="icon-btn" type="button" data-act="closeSheet" style="flex:0 0 auto">閉じる</button></div>
+  <div class="card"><h2>この試作の保存</h2>
+    <div class="opts">
+      <button class="opt" type="button" data-remember="0" ${pressed(!remember)}><b>このタブを閉じるまで</b><small>閉じたり再読み込みしたりすると、記録は消えます。</small></button>
+      <button class="opt" type="button" data-remember="1" ${pressed(remember)} ${onProdHost?'disabled':''}><b>この端末のブラウザに残す</b><small>標準の設定です。同じ端末・同じブラウザでだけ見られます。端末間の同期はありません。</small></button>
+    </div>
+    ${onProdHost ? '<p class="help">公開中のCOMPASSと同じ場所で開かれているため、端末への保存は止めています。</p>' : ''}
+    <p class="help">記録が外部に送信されることはありません。</p></div>
+    ${codeMsg ? `<p class="${codeMsg.startsWith('OK')?'help':'err'}" role="status">${esc(codeMsg.replace(/^OK/,''))}</p>` : ''}</div>
+  ${backupCard()}
+  <div class="card"><h2>表示</h2><button class="opt" type="button" data-act="toggleWhy" ${pressed(showWhy)}><b>質問の理由を表示する</b><small>整理の各質問に、なぜそれを聞くのかを添えます。</small></button></div>
+  <div class="card"><h2>データ</h2>
+    ${confirmEmpty ? `<p>いまの試作の記録を消して、空の状態で始めますか？</p><div class="row"><button class="btn quiet" type="button" data-act="cancelEmpty">やめる</button><button class="btn" type="button" data-act="doEmpty">空にする</button></div>` : `<button class="btn quiet" type="button" data-act="askEmpty">空の状態で始める</button>`}
+    ${confirmWipe ? `<p>この試作の記録と保存設定を削除します。公開中のCOMPASSの記録は消えません。</p><div class="row"><button class="btn quiet" type="button" data-act="cancelWipe">やめる</button><button class="btn danger" type="button" data-act="doWipe">削除する</button></div>` : `<button class="btn quiet" type="button" data-act="askWipe">この試作の記録をすべて削除</button>`}</div>
+  <div class="card"><h2>COMPASSについて</h2>
+    <p>COMPASSは、田中亮太（RYOTARO）が2005年から個人活動として続けている相談の活動です。このノートは、その活動の一部として試作しています。</p>
+    <p>これは「できることマップ」のアプリです。COMPASSの各ノートは一冊ずつ独立したアプリで、記録も別々に保存されます。共通なのは表紙（最初の画面）だけです。</p>
+    <p class="help">制作：田中亮太（RYOTARO）。精神保健福祉士・社会福祉士・介護福祉士。2005年から精神科医療での相談援助、認知症支援、介護、家族支援、地域活動に携わる。</p>
+    <p class="help">質問・ノートの内容・行動の案は、本人による確認前の試作です。</p>
+    <p class="help">試験利用版 Ver.${PROTO_VER}。ノートは一冊ずつ別売りの予定ですが、価格・購入方法・認証方式・一般公開は未決定です。</p></div>`;
+}
+function sheetHelp(){
+  return `<div class="row" style="align-items:center"><h1 style="flex:3">今すぐ助けが必要なとき</h1><button class="icon-btn" type="button" data-act="closeSheet" style="flex:0 0 auto">閉じる</button></div>
+  <p class="lead">COMPASSには緊急の相談機能はありません。命の危険があるときや、自分を傷つけてしまいそうなときは、すぐに次の窓口へ連絡してください。</p>
+  <div class="card"><div class="block"><span class="label">けがや急な体調の変化、命の危険があるとき</span><span class="tel">119</span></div>
+  <div class="block"><span class="label">身の危険を感じるとき（警察）</span><span class="tel">110</span></div></div>
+  <div class="card"><div class="block"><span class="label">こころの健康相談統一ダイヤル</span><span class="tel">0570-064-556</span><span class="help">お住まいの都道府県・政令市の相談窓口につながります。受付時間は地域によって異なります。</span></div>
+  <div class="block"><span class="label">よりそいホットライン</span><span class="tel">0120-279-338</span><span class="help">暮らしの困りごとや気持ちのつらさを、24時間受け付けています。</span></div>
+  <div class="block"><span class="label">24時間子供SOSダイヤル</span><span class="tel">0120-0-78310</span><span class="help">子ども本人や保護者が、夜や休日も含めて相談できます。</span></div></div>
+  <p class="help">番号は長押しで選択してコピーできます。</p>`;
+}
+function openSheet(kind){ const body = $('#sheetBody'), y = $('#sheet').hidden ? 0 : body.scrollTop; body.innerHTML = kind==='help' ? sheetHelp() : kind.startsWith('note:') ? sheetNoteInfo(kind.slice(5)) : sheetSettings(); $('#sheet').hidden = false; $('#sheet').dataset.kind = kind; body.scrollTop = y; }
+function closeSheet(){ $('#sheet').hidden = true; confirmWipe = false; confirmEmpty = false; codeMsg = ''; pendingRestore = null; }
+
+/* ================= 描画とイベント ================= */
+const VIEWS = {home:vHome, notes:vNotes, log:vLog};
+function render(top){ if (!cur) cur = 'can';
+  $('#view').innerHTML = cur ? VIEWS[tab]() : vPick();
+  $('#navTabs').hidden = !cur; document.body.classList.toggle('in-note', !!cur);
+  if (cur) $('#noteTabLabel').textContent = NOTES[cur].name; document.querySelectorAll('[data-tab]').forEach(b=>{ if (b.closest('.tabs')) b.setAttribute('aria-current', b.dataset.tab===tab?'page':'false'); });
+  $('#protoBar').className = 'proto' + (onProdHost ? ' warn' : ''); if (onProdHost) $('#protoBar').textContent = '試作版です。公開中のCOMPASSと同じ場所で開かれているため、保存はしません。';
+  if (top) window.scrollTo(0,0); }
+function go(t){ tab = t; pendingDel = ''; render(true); }
+function rerender(){ if (!$('#sheet').hidden) openSheet($('#sheet').dataset.kind); const y = window.scrollY; render(); window.scrollTo(0,y); }
+function setPath(p, v){ const [o,k] = p.split('.'); ctx[o]()[k] = v; }
+function getPath(p){ const [o,k] = p.split('.'); return ctx[o]()[k]; }
+function resetUi(){ day = Object.assign({mood:0, feelings:[], energy:0, note:''}, S.days[todayKey()] || {}); draft = newDraft(); qi = 0; ep = {s:'', scene:''}; cn = {area:'', text:'', level:'', cond:'', support:''}; tn = newTn(); vo = newVo(); pendingDel = ''; personId = ''; personEdit = null; }
+
+document.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) { if (e.target.id==='sheet') closeSheet(); return; }
+  const d = b.dataset;
+  if (d.tab) { if (!$('#sheet').hidden) closeSheet(); return go(d.tab); }
+  if (d.enter) { if (!$('#sheet').hidden) closeSheet(); cur = d.enter; tab = 'home'; noteSub = d.enter; mentalSub = 'sort'; pendingDel = ''; personEdit = null; return render(true); }
+  if ('openHelp' in d) return openSheet('help');
+  if (b.id === 'openSettings') return openSheet('settings');
+  if (d.openMental) { cur = 'mental'; mentalSub = d.openMental; return go('notes'); }
+  if (d.msub) { mentalSub = d.msub; return rerender(); }
+  if (d.pick) { const n = Number(d.val); setPath(d.pick, isNaN(n) ? d.val : n); if (d.pick.startsWith('day.')) saveDayNow(); if (d.pick.startsWith('ne.')) save(); return rerender(); }
+  if (d.toggle) { const arr = getPath(d.toggle), i = arr.indexOf(d.val); i<0 ? arr.push(d.val) : arr.splice(i,1); if (d.toggle.startsWith('sp.')) save(); if (d.toggle.startsWith('day.')) saveDayNow(); return rerender(); }
+  if (d.person) { personId = d.person; personEdit = null; return rerender(); }
+  if (d.ptoggle) { const p = curPerson(); if (!p) return; const arr = p[d.ptoggle], i = arr.indexOf(d.val); i<0 ? arr.push(d.val) : arr.splice(i,1); save(); return rerender(); }
+  if (d.noteInfo) return openSheet('note:' + d.noteInfo);
+  if (d.demoOwn) { const k = d.demoOwn; if (!owned(k)) S.owned.push(k); if (!S.notes.includes(k)) S.notes.push(k); S.owned = NOTE_ORDER.filter(x=>S.owned.includes(x)); S.notes = NOTE_ORDER.filter(x=>S.notes.includes(x)); save(); toast(`デモとして、${noteTitle(k)}を持っている状態にしました`); closeSheet(); cur = k; return go('home'); }
+  if (d.demoToggle) { const k = d.demoToggle, i = S.owned.indexOf(k); if (i<0) { S.owned.push(k); if (!S.notes.includes(k)) S.notes.push(k); } else { S.owned.splice(i,1); S.notes = S.notes.filter(x=>x!==k); }
+    S.owned = NOTE_ORDER.filter(x=>S.owned.includes(x)); S.notes = NOTE_ORDER.filter(x=>S.notes.includes(x)); save(); return rerender(); }
+  if (d.noteToggle) { const k = d.noteToggle; if (!owned(k)) return openSheet('note:' + k); const i = S.notes.indexOf(k); if (i<0) S.notes.push(k); else S.notes.splice(i,1); S.notes = NOTE_ORDER.filter(x=>S.notes.includes(x)); save();
+    toast(i<0 ? `${noteTitle(k)}を使います` : `${noteTitle(k)}を外しました。書いた内容は残っています`); return rerender(); }
+  if (d.stepFrom) { stepFilter = d.stepFrom; return go('home'); }
+  if (d.pendingStep) { const p = S.pending.find(x=>x.id===d.pendingStep); if (!p) return; S.steps.push({id:uid(), date:todayKey(), note:cur, source:'pending', kind:'act', size:'s', text:`「${p.text}」の最初の5分だけ`, plan:'', status:''}); save(); toast('今日の一歩にしました'); return rerender(); }
+  if (d.stepFilter) { stepFilter = d.stepFilter; return rerender(); }
+  if (d.tnScene) { tn.scene = d.tnScene; return rerender(); }
+  if (d.addStep) { S.steps.push({id:uid(), date:todayKey(), note:cur, source:d.src, kind:d.kind, size:d.size||'', text:d.addStep, plan:'', status:''}); save(); toast('今日の一歩に加えました'); window.scrollTo(0,0); return rerender(); }
+  if (d.status) { const s = S.steps.find(x=>x.id===d.status); s.status = s.status===d.val ? '' : d.val; save(); return rerender(); }
+  if (d.remember) { setRemember(d.remember==='1'); return rerender(); }
+  if (d.del) { pendingDel = d.del; return rerender(); }
+  if (d.delCancel) { pendingDel = ''; return rerender(); }
+  if (d.delOk) { const [k,id] = d.delOk.split(':');
+    if (k==='person') { S.people = S.people.filter(p=>p.id!==id); S.cans = S.cans.filter(c=>c.person!==id); personId = ''; }
+    else { const arr = {ep:S.strengths.episodes, can:S.cans, tn:S.tennis, vo:S.vol, step:S.steps, sort:S.sorts, pending:S.pending}[k], i = arr.findIndex(x=>x.id===id); if (i>=0) arr.splice(i,1); }
+    pendingDel = ''; save(); toast('削除しました'); return rerender(); }
+  const a = d.act; if (!a) return;
+  if (a==='closeSheet') return closeSheet();
+  if (a==='toPick') { location.href = './index.html'; return; }
+  if (a==='openChooser') return openSheet('settings');
+  if (a==='toCode') { openSheet('settings'); const c = $('#codeCard'); if (c) { c.scrollIntoView(); $('#unlockCode').focus(); } return; }
+  if (a==='unlock') { const v = $('#unlockCode').value.trim().toUpperCase().replace(/\s+/g,''), k = UNLOCK[v];
+    if (!k) { codeMsg = 'このコードは使えません。文字をもう一度確かめてください。'; return openSheet('settings'); }
+    if (owned(k)) { codeMsg = `OK${noteTitle(k)}は、すでに持っています。`; return openSheet('settings'); }
+    S.owned.push(k); S.owned = NOTE_ORDER.filter(x=>S.owned.includes(x)); if (!S.notes.includes(k)) S.notes.push(k); S.notes = NOTE_ORDER.filter(x=>S.notes.includes(x)); save();
+    codeMsg = `OK${noteTitle(k)}が使えるようになりました。`; toast(`${noteTitle(k)}が使えるようになりました`); openSheet('settings'); return render(); }
+  if (a==='copyBackup') { const t = backupText(), box = $('#restoreText');
+    const fb = () => { box.value = t; box.focus(); box.select(); toast('バックアップを選択しました。コピーしてください'); };
+    try { navigator.clipboard.writeText(t).then(()=>toast('バックアップをコピーしました。自分だけのメモなどに保管してください'), fb); } catch(err) { fb(); } return; }
+  if (a==='readRestore') { const d2 = parseBackup($('#restoreText').value.trim()); if (!d2) return toast('COMPASSのバックアップとして読み込めませんでした'); pendingRestore = d2; return openSheet('settings'); }
+  if (a==='cancelRestore') { pendingRestore = null; return openSheet('settings'); }
+  if (a==='doRestore') { S = pendingRestore; S.sample = false; pendingRestore = null; resetUi(); save(); closeSheet(); toast('バックアップから戻しました'); return go('home'); }
+  if (a==='monitorHelp') return openSheet('monitor');
+  if (a==='addPerson') { personEdit = {id:'', relation:'', nick:''}; return rerender(); }
+  if (a==='editPerson') { const p = curPerson(); if (!p) return; personEdit = {id:p.id, relation:p.relation, nick:p.nick}; return rerender(); }
+  if (a==='cancelPerson') { personEdit = null; return rerender(); }
+  if (a==='savePerson') { if (!personEdit.relation) return toast('関係を選んでください');
+    if (personEdit.id) { const p = S.people.find(x=>x.id===personEdit.id); p.relation = personEdit.relation; p.nick = personEdit.nick.trim(); }
+    else { const np = {id:uid(), relation:personEdit.relation, nick:personEdit.nick.trim()}; S.people.push(np); personId = np.id; }
+    personEdit = null; save(); toast('保存しました'); return rerender(); }
+  if (a==='addLike') { const p = curPerson(), v = $('#ownLike').value.trim(); if (!v) return toast('言葉を書いてください'); if (!p.likes.includes(v)) p.likes.push(v); save(); return rerender(); }
+  if (a==='addSupport') { const p = curPerson(), v = $('#ownSupport').value.trim(); if (!v) return toast('言葉を書いてください'); if (!p.supports.includes(v)) p.supports.push(v); save(); return rerender(); }
+  if (a==='addPending') { const v = $('#pendingText').value.trim(); if (!v) return toast('内容を書いてください'); S.pending.push({id:uid(), date:todayKey(), note:cur, text:v}); save(); return rerender(); }
+  if (a==='next' || a==='skip') { qi++; return render(true); }
+  if (a==='back') { qi = Math.max(0, qi-1); return render(true); }
+  if (a==='saveSort') { S.sorts.push({...draft, id:uid(), date:todayKey(), effects:[...draft.effects], helpers:[...draft.helpers], wishes:[...draft.wishes]}); save(); draft = newDraft(); qi = 0; stepFilter = 'mental'; toast('整理を保存しました'); return go('home'); }
+  if (a==='copyMemo') { const box = $('#memoBox'), t = box.value, fb = () => { box.focus(); box.select(); toast('メモを選択しました。コピーしてください'); };
+    try { navigator.clipboard.writeText(t).then(()=>toast('コピーしました'), fb); } catch(err) { fb(); } return; }
+  if (a==='addStrength') { const v = $('#ownStrength').value.trim(); if (!v) return toast('強みを書いてください'); if (!S.strengths.picked.includes(v)) S.strengths.picked.push(v); save(); toast('強みに加えました'); return rerender(); }
+  if (a==='addResource') { const v = $('#ownResource').value.trim(); if (!v) return toast('言葉を書いてください'); if (!S.strengths.resources.includes(v)) S.strengths.resources.push(v); save(); return rerender(); }
+  if (a==='addEpisode') { if (!ep.s) return toast('どの強みかを選んでください'); if (!ep.scene.trim()) return toast('場面を書いてください'); S.strengths.episodes.push({id:uid(), date:todayKey(), strength:ep.s, scene:ep.scene.trim()}); ep.scene = ''; save(); toast('書きとめました'); return rerender(); }
+  if (a==='addCan') { const p = curPerson(); if (!p) return; if (!cn.area) return toast('領域を選んでください'); if (!cn.text.trim()) return toast('どんなことかを書いてください'); if (!cn.level) return toast('いまの様子を選んでください');
+    S.cans.push({id:uid(), date:todayKey(), person:p.id, area:cn.area, text:cn.text.trim(), level:cn.level, cond:cn.cond.trim(), support:cn.support.trim()}); cn = {area:'', text:'', level:'', cond:'', support:''}; save(); toast('マップに加えました'); return rerender(); }
+  if (a==='addTennis') { if (!tn.date) return toast('日付を入れてください'); if (!tn.body && !tn.mind && ![tn.theme,tn.good,tn.challenge,tn.hard,tn.next].some(x=>x.trim())) return toast('調子か、書けることを一つ入れてください');
+    S.tennis.push({id:uid(), ...tn}); tn = newTn(tn.scene); save(); toast('テニスを記録しました'); return rerender(); }
+  if (a==='addVol') { if (!vo.date) return toast('日付を入れてください'); if (!vo.activity.trim()) return toast('活動を書いてください'); S.vol.push({id:uid(), ...vo, activity:vo.activity.trim(), feelings:[...vo.feelings]}); vo = newVo(); save(); toast('活動を記録しました'); return rerender(); }
+  if (a==='ownStep') { const v = $('#ownStep').value.trim(), pl = $('#ownPlan').value.trim(); if (!v) return toast('やることを書いてください'); S.steps.push({id:uid(), date:todayKey(), note:cur, source:'own', kind:'act', text:v, plan:pl, status:''}); save(); toast('今日の一歩に加えました'); window.scrollTo(0,0); return rerender(); }
+  if (a==='toggleWhy') { showWhy = !showWhy; return rerender(); }
+  if (a==='loadSample') { S = filterApp(sampleState()); resetUi(); save(); toast('架空データを読み込みました'); return rerender(); }
+  if (a==='askEmpty') { confirmEmpty = true; return openSheet('settings'); }
+  if (a==='cancelEmpty') { confirmEmpty = false; return openSheet('settings'); }
+  if (a==='doEmpty') { const keepOwned = S.owned, keepNotes = S.notes; S = blankState(); S.owned = keepOwned; S.notes = keepNotes; resetUi(); save(); confirmEmpty = false; closeSheet(); toast('空の状態にしました'); return go('home'); }
+  if (a==='askWipe') { confirmWipe = true; return openSheet('settings'); }
+  if (a==='cancelWipe') { confirmWipe = false; return openSheet('settings'); }
+  if (a==='doWipe') { wipeProto(); S = filterApp(sampleState()); resetUi(); confirmWipe = false; closeSheet(); toast('この試作の記録を削除しました'); return go('home'); }
+});
+document.addEventListener('input', e => {
+  const el = e.target;
+  if (el.dataset.bind) { setPath(el.dataset.bind, el.value); if (el.dataset.bind.startsWith('sp.')) save(); }
+  if (el.dataset.pbind) { const p = curPerson(); if (p) { p[el.dataset.pbind] = el.value; save(); } }
+  if (el.dataset.plan) { const s = S.steps.find(x=>x.id===el.dataset.plan); if (s) { s.plan = el.value; save(); } }
+  if (el.dataset.snote) { const s = S.steps.find(x=>x.id===el.dataset.snote); if (s) { s.note = el.value; save(); } }
+  if (el.dataset.bind && el.dataset.bind.startsWith('day.')) saveDayNow();
+});
+document.addEventListener('toggle', e => { if (e.target.dataset && e.target.dataset.more === 'today') moreToday = e.target.open; if (e.target.dataset && e.target.dataset.more === 'other') moreOther = e.target.open; }, true);
+document.addEventListener('change', e => {
+  const k = e.target.dataset.memoPick; if (!k) return; memoPick[k] = e.target.checked; const box = $('#memoBox'); if (box) box.value = memoText();
+});
+document.addEventListener('keydown', e => { if (e.key==='Escape' && !$('#sheet').hidden) closeSheet(); });
+render();
+
+}
+</script>
+
+</body></html>
